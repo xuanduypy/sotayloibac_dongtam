@@ -8,6 +8,8 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Lời Bác Dạy">
+    <link id="dynamicManifest" rel="manifest">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23881337'/%3E%3Ctext x='90' y='115' font-size='88' text-anchor='middle' fill='%23fef3c7'%3E📖%3C/text%3E%3C/svg%3E">
     <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23881337'/%3E%3Ctext x='90' y='115' font-size='88' text-anchor='middle' fill='%23fef3c7'%3E📖%3C/text%3E%3C/svg%3E">
     <title>Sổ Tay Lời Bác Dạy – Chi Bộ Nhà Máy Nước Đồng Tâm</title>
     <!-- Tailwind CSS -->
@@ -225,6 +227,22 @@
         Đang đồng bộ dữ liệu mới nhất...
     </div>
 
+    <!-- Biểu ngữ mời cài đặt thành ứng dụng độc lập (Tự ẩn khi đã cài thành App) -->
+    <div id="pwaInstallBanner" class="hidden border-b px-4 py-2.5 text-xs transition-all" style="background-color: var(--ux-accent-soft); border-color: var(--ux-border);">
+        <div class="max-w-3xl mx-auto flex items-center justify-between gap-2.5">
+            <div class="flex items-center gap-2 min-w-0">
+                <span class="text-base shrink-0">📲</span>
+                <p id="pwaBannerText" class="font-semibold truncate" style="color: var(--ux-text);">Cài ứng dụng ra màn hình chính để dùng toàn màn hình</p>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+                <button onclick="triggerInstallOrGuide()" class="px-3 py-1.5 rounded-lg font-bold text-white shadow-sm active:scale-95 transition" style="background-color: var(--ux-primary);">
+                    Cài đặt ngay
+                </button>
+                <button onclick="dismissInstallBanner()" aria-label="Đóng gợi ý cài đặt" class="p-1.5 rounded-lg opacity-70 hover:opacity-100">✕</button>
+            </div>
+        </div>
+    </div>
+
     <!-- =====================================================================
          THANH TIÊU ĐỀ TRÊN CÙNG (HEADER + CHUÔNG THÔNG BÁO #074 + ĐĂNG NHẬP)
     ====================================================================== -->
@@ -289,6 +307,25 @@
             </div>
         </div>
     </header>
+
+    <!-- Biểu ngữ tự động mời cài đặt ứng dụng lên màn hình chính (PWA Install Banner) -->
+    <div id="pwaInstallBanner" class="hidden border-b" style="background-color: var(--ux-accent-soft); border-color: var(--ux-border);">
+        <div class="max-w-3xl mx-auto px-4 py-2.5 flex items-center justify-between gap-2.5">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <span class="text-lg shrink-0">📲</span>
+                <div class="min-w-0">
+                    <div class="text-xs font-bold truncate" style="color: var(--ux-text);">Cài Sổ Tay Lời Bác Dạy thành ứng dụng</div>
+                    <div id="pwaBannerSubtext" class="text-[11px] truncate" style="color: var(--ux-text-muted);">Mở nhanh 1 chạm trên màn hình chính, đọc cả khi sóng yếu</div>
+                </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+                <button id="pwaBannerActionBtn" onclick="triggerInstallOrGuide()" class="px-3 py-1.5 rounded-xl text-xs font-bold text-white shadow-sm active:scale-95 transition" style="background-color: var(--ux-primary);">
+                    Cài đặt ngay
+                </button>
+                <button onclick="dismissInstallBanner()" aria-label="Đóng gợi ý cài đặt" class="p-1.5 rounded-lg text-xs font-bold opacity-70 hover:opacity-100">✕</button>
+            </div>
+        </div>
+    </div>
 
     <!-- =====================================================================
          NỘI DUNG CHÍNH 4 TAB (TRANG CHỦ - GƯƠNG SÁNG - XẾP HẠNG - CÁ NHÂN)
@@ -1091,7 +1128,90 @@
             deferredInstallPrompt = e;
             const label = document.getElementById("installAppBtnLabel");
             if (label) label.textContent = "Cài đặt ứng dụng ngay vào thiết bị này";
+            showInstallBannerIfNeeded();
+            // Tự động bật hộp thoại hỏi cài đặt của Google Chrome ngay lần đầu mở từ QR
+            if (!sessionStorage.getItem("dt_auto_prompted")) {
+                sessionStorage.setItem("dt_auto_prompted", "1");
+                setTimeout(() => {
+                    if (deferredInstallPrompt) {
+                        deferredInstallPrompt.prompt();
+                    }
+                }, 800);
+            }
         });
+
+        window.addEventListener("appinstalled", () => {
+            deferredInstallPrompt = null;
+            const banner = document.getElementById("pwaInstallBanner");
+            if (banner) banner.classList.add("hidden");
+            showToast("Đã cài đặt ứng dụng thành công lên màn hình chính!");
+        });
+
+        function setupPwaStandaloneMode() {
+            // 1. Tạo Web App Manifest động chuẩn standalone (ẩn hoàn toàn thanh địa chỉ trình duyệt)
+            const iconSvg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23881337'/%3E%3Ctext x='256' y='325' font-size='250' text-anchor='middle' fill='%23fef3c7'%3E📖%3C/text%3E%3C/svg%3E";
+            const manifestObj = {
+                name: "Sổ Tay Lời Bác Dạy – NMN Đồng Tâm",
+                short_name: "Lời Bác Dạy",
+                description: "Sổ tay học tập và làm theo tư tưởng, đạo đức, phong cách Hồ Chí Minh – Chi bộ NMN Đồng Tâm",
+                start_url: window.location.origin + window.location.pathname,
+                scope: window.location.origin + "/",
+                display: "standalone",
+                orientation: "portrait",
+                background_color: "#faf8f5",
+                theme_color: "#881337",
+                icons: [
+                    { src: iconSvg, sizes: "192x192", type: "image/svg+xml", purpose: "any maskable" },
+                    { src: iconSvg, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }
+                ]
+            };
+            const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
+            const manifestLink = document.getElementById("dynamicManifest");
+            if (manifestLink) {
+                manifestLink.setAttribute("href", URL.createObjectURL(manifestBlob));
+            }
+
+            // 2. Đăng ký Service Worker tối giản để trình duyệt Chrome kích hoạt chế độ cài App thực thụ
+            if ("serviceWorker" in navigator && window.location.protocol === "https:") {
+                const swCode = `
+                    self.addEventListener('install', (e) => self.skipWaiting());
+                    self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+                    self.addEventListener('fetch', (e) => {
+                        e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
+                    });
+                `;
+                const swBlob = new Blob([swCode], { type: "application/javascript" });
+                navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+            }
+
+            // 3. Kiểm tra nếu đang mở bằng trình duyệt web thì hiện thanh mời cài đặt; nếu đã mở từ App thì ẩn hoàn toàn
+            showInstallBannerIfNeeded();
+        }
+
+        function isRunningAsStandaloneApp() {
+            return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+        }
+
+        function showInstallBannerIfNeeded() {
+            const banner = document.getElementById("pwaInstallBanner");
+            if (!banner) return;
+            if (isRunningAsStandaloneApp() || localStorage.getItem("dt_hide_install_banner") === "1") {
+                banner.classList.add("hidden");
+                return;
+            }
+            const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+            const textEl = document.getElementById("pwaBannerText");
+            if (isIOS && textEl) {
+                textEl.textContent = "Bấm Chia sẻ ⬆️ → Thêm vào Màn hình chính để mở như App";
+            }
+            banner.classList.remove("hidden");
+        }
+
+        function dismissInstallBanner() {
+            localStorage.setItem("dt_hide_install_banner", "1");
+            const banner = document.getElementById("pwaInstallBanner");
+            if (banner) banner.classList.add("hidden");
+        }
 
         function triggerInstallOrGuide() {
             if (deferredInstallPrompt) {
@@ -2605,6 +2725,7 @@
         }
 
         window.onload = function() {
+            setupPwaStandaloneMode();
             loadStateFromStorage();
             applySettingsToUI();
             renderAll();

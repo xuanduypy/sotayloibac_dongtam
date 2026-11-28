@@ -233,12 +233,13 @@
                 </div>
                 <div>
                     <h1 class="font-bold text-base leading-tight tracking-tight">Sổ Tay Lời Bác Dạy</h1>
-                    <p class="text-[11px] font-medium" style="color: var(--ux-text-muted);">Chi bộ NMN Đồng Tâm</p>
-                </div>
-            </div>
-
-            <!-- Góc phải: Chuông thông báo (#074) & Nút Đăng nhập / Avatar -->
+            <!-- Góc phải: Nút làm mới, Chuông thông báo (#074) & Nút Đăng nhập / Avatar -->
             <div class="flex items-center gap-2">
+                <!-- Nút làm mới dữ liệu nhanh (Hữu ích trên cả máy tính & điện thoại) -->
+                <button id="headerRefreshBtn" onclick="syncDataFromGoogleSheets(false)" title="Đồng bộ dữ liệu mới nhất" aria-label="Đồng bộ dữ liệu mới nhất" class="p-2.5 rounded-xl border transition active:scale-95" style="background-color: var(--ux-surface-alt); border-color: var(--ux-border);">
+                    <svg id="headerRefreshIcon" class="w-5 h-5 transition-transform duration-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                </button>
+
                 <!-- Chuông thông báo duyệt bài (Chỉ hiện với Bí thư, Phó Bí thư, Quản trị) -->
                 <div id="notifBellWrapper" class="relative hidden">
                     <button id="notifBellBtn" onclick="toggleNotifDropdown(event)" aria-expanded="false" aria-label="Thông báo bài chờ duyệt" class="relative p-2.5 rounded-xl border transition active:scale-95" style="background-color: var(--ux-surface-alt); border-color: var(--ux-border);">
@@ -446,19 +447,17 @@
                     </div>
                     <span id="adminPendingPill" class="px-2.5 py-1 rounded-full bg-red-600 text-white text-xs font-bold">0</span>
                 </button>
+            </div>
 
-                <button onclick="openSheetsConfigModal()" class="w-full p-3.5 rounded-xl border flex items-center justify-between text-left transition hover:opacity-90" style="background-color: var(--ux-surface-alt); border-color: var(--ux-border);">
-                    <div class="flex items-center gap-3">
-                        <div class="w-9 h-9 rounded-xl flex items-center justify-center" style="background-color: var(--ux-success-soft); color: var(--ux-success);">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4"/></svg>
-                        </div>
-                        <div>
-                            <div class="font-semibold text-sm">Cấu hình kết nối Google Sheets</div>
-                            <div id="sheetsStatusLabel" class="text-xs" style="color: var(--ux-text-muted);">Đang chạy dữ liệu nội bộ (Chưa gắn link)</div>
-                        </div>
-                    </div>
-                    <svg class="w-4 h-4" style="color: var(--ux-text-muted);" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
-                </button>
+            <!-- THẺ PHỤ: THEO DÕI TRẠNG THÁI BÀI ĐÃ GỬI CỦA CÁ NHÂN -->
+            <div id="mySubmissionsCard" class="hidden ux-card rounded-2xl p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-xs font-bold uppercase tracking-wider" style="color: var(--ux-text-muted);">Bài đóng góp của tôi</h3>
+                    <span id="mySubmissionsCount" class="text-xs font-semibold" style="color: var(--ux-primary);">0 bài</span>
+                </div>
+                <div id="mySubmissionsList" class="space-y-2 max-h-56 overflow-y-auto">
+                    <!-- Render danh sách bài cá nhân đã gửi & trạng thái duyệt -->
+                </div>
             </div>
 
             <!-- THẺ 3: TÙY CHỈNH TRẢI NGHIỆM ĐỌC & NGHE -->
@@ -663,29 +662,6 @@
                     Đăng nhập
                 </button>
             </form>
-
-            <!-- Tài khoản dùng thử nhanh 1 chạm -->
-            <div class="pt-3 border-t space-y-2" style="border-color: var(--ux-border);">
-                <p class="text-[11px] font-semibold" style="color: var(--ux-text-muted);">Dùng thử nhanh 1 chạm (Mã PIN mặc định: 1234):</p>
-                <div class="grid grid-cols-2 gap-1.5">
-                    <button type="button" onclick="quickLogin('NV01', '1234')" class="p-2 rounded-xl border text-left text-[11px] transition hover:opacity-80" style="background-color: var(--ux-surface-alt); border-color: var(--ux-border);">
-                        <div class="font-bold">NV01 • Huỳnh Xuân Duy</div>
-                        <div style="color: var(--ux-primary);">Vai trò: Quản trị</div>
-                    </button>
-                    <button type="button" onclick="quickLogin('BT01', '1234')" class="p-2 rounded-xl border text-left text-[11px] transition hover:opacity-80" style="background-color: var(--ux-surface-alt); border-color: var(--ux-border);">
-                        <div class="font-bold">BT01 • Đồng chí Bí thư</div>
-                        <div style="color: var(--ux-primary);">Vai trò: Bí thư (Duyệt bài)</div>
-                    </button>
-                    <button type="button" onclick="quickLogin('PBT01', '1234')" class="p-2 rounded-xl border text-left text-[11px] transition hover:opacity-80" style="background-color: var(--ux-surface-alt); border-color: var(--ux-border);">
-                        <div class="font-bold">PBT01 • Đồng chí Phó Bí thư</div>
-                        <div style="color: var(--ux-primary);">Vai trò: Phó Bí thư (Duyệt bài)</div>
-                    </button>
-                    <button type="button" onclick="quickLogin('TV01', '1234')" class="p-2 rounded-xl border text-left text-[11px] transition hover:opacity-80" style="background-color: var(--ux-surface-alt); border-color: var(--ux-border);">
-                        <div class="font-bold">TV01 • Nguyễn Phú Việt Cường</div>
-                        <div style="color: var(--ux-text-muted);">Vai trò: Thành viên</div>
-                    </button>
-                </div>
-            </div>
         </div>
     </div>
 
@@ -903,7 +879,7 @@
         // =========================================================================
         // 0. ĐƯỜNG LINK GOOGLE APPS SCRIPT API MẶC ĐỊNH CỦA CHI BỘ ĐỒNG TÂM
         // =========================================================================
-        const DEFAULT_GAS_API_URL = "https://script.google.com/macros/s/AKfycbzxO__eSZTeI-zkfq4nBSizZRHiONd20H4L05Z6zS1XY_287HWlP66T_3xBb18Nvu5a1A/exec";
+        const GAS_API_URL = "https://script.google.com/macros/s/AKfycbzxO__eSZTeI-zkfq4nBSizZRHiONd20H4L05Z6zS1XY_287HWlP66T_3xBb18Nvu5a1A/exec";
 
         // =========================================================================
         // 1. TẠO MANIFEST PWA & SERVICE WORKER OFFLINE ĐỘNG
@@ -1154,8 +1130,8 @@
             users: [],
             posts: [],
             comments: [],
-            sheetsUrl: DEFAULT_GAS_API_URL,
             isSyncing: false,
+            dailyReadDate: "",
             settings: {
                 theme: "light",
                 fontSize: "normal",
@@ -1164,49 +1140,7 @@
                 speechRate: 0.95
             }
         };
-
-        let currentHomeTopic = "Tất cả";
-        let currentDailyStoryId = "BV01";
-        let currentDetailId = null;
-        let compressedBase64Image = "";
-        let isSpeaking = false;
-
-        // =========================================================================
-        // 4. KHỞI TẠO HỆ THỐNG, ĐỒNG BỘ GOOGLE SHEETS & LƯU TRỮ LOCALSTORAGE
-        // =========================================================================
-        window.onload = function() {
-            loadStateFromStorage();
-            applySettingsToUI();
-            renderAll();
-            setupSwipeGestures();
-            setupPullToRefresh();
-            checkUrlDeepLink();
-
-            // Tự động gọi đồng bộ dữ liệu thật từ Google Sheets ngay khi mở trang
-            syncDataFromGoogleSheets(true);
-
-            // Đóng dropdown khi bấm ngoài hoặc bấm phím Escape
-            document.addEventListener("click", (e) => {
-                const bellWrap = document.getElementById("notifBellWrapper");
-                if (bellWrap && !bellWrap.contains(e.target)) {
-                    document.getElementById("notifDropdown").classList.remove("is-open");
-                    document.getElementById("notifBellBtn").setAttribute("aria-expanded", "false");
-                }
-            });
-            document.addEventListener("keydown", (e) => {
-                if (e.key === "Escape") {
-                    document.getElementById("notifDropdown").classList.remove("is-open");
-                    closeLoginModal();
-                    closeDetailModal();
-                    closeSubmitModal();
-                    closeApprovalModal();
-                    closeQrModal();
-                    closeQuoteCardModal();
-                    closeUtilityModal();
-                }
-            });
-        };
-
+// ... existing code ... -->
         function loadStateFromStorage() {
             try {
                 const savedUser = localStorage.getItem("dt_current_user");
@@ -1214,16 +1148,13 @@
                 const savedPosts = localStorage.getItem("dt_posts");
                 const savedComments = localStorage.getItem("dt_comments");
                 const savedSettings = localStorage.getItem("dt_settings");
-                const savedSheetsUrl = localStorage.getItem("dt_sheets_url");
+                const savedDailyRead = localStorage.getItem("dt_daily_read_date");
 
                 appState.currentUser = savedUser ? JSON.parse(savedUser) : null;
                 appState.users = savedUsers ? JSON.parse(savedUsers) : INITIAL_USERS;
                 appState.posts = savedPosts ? JSON.parse(savedPosts) : INITIAL_POSTS;
                 appState.comments = savedComments ? JSON.parse(savedComments) : INITIAL_COMMENTS;
-                appState.sheetsUrl = savedSheetsUrl || DEFAULT_GAS_API_URL;
-                if (!savedSheetsUrl) {
-                    localStorage.setItem("dt_sheets_url", DEFAULT_GAS_API_URL);
-                }
+                appState.dailyReadDate = savedDailyRead || "";
                 if (savedSettings) {
                     appState.settings = Object.assign(appState.settings, JSON.parse(savedSettings));
                 }
@@ -1231,7 +1162,6 @@
                 appState.users = INITIAL_USERS;
                 appState.posts = INITIAL_POSTS;
                 appState.comments = INITIAL_COMMENTS;
-                appState.sheetsUrl = DEFAULT_GAS_API_URL;
             }
         }
 
@@ -1242,6 +1172,7 @@
                 localStorage.setItem("dt_posts", JSON.stringify(appState.posts.slice(0, 40)));
                 localStorage.setItem("dt_comments", JSON.stringify(appState.comments.slice(0, 100)));
                 localStorage.setItem("dt_settings", JSON.stringify(appState.settings));
+                localStorage.setItem("dt_daily_read_date", appState.dailyReadDate || "");
                 if (appState.currentUser) {
                     localStorage.setItem("dt_current_user", JSON.stringify(appState.currentUser));
                 } else {
@@ -1253,12 +1184,9 @@
             }
         }
 
-        // Gọi API Google Apps Script (hỗ trợ cả GET và POST chuẩn CORS text/plain)
+        // Gọi API Google Apps Script (ẩn hoàn toàn link trong mã nguồn)
         async function callGasApi(payload) {
-            const url = appState.sheetsUrl || DEFAULT_GAS_API_URL;
-            if (!url) throw new Error("Chưa cấu hình đường link Google Apps Script.");
-
-            const response = await fetch(url, {
+            const response = await fetch(GAS_API_URL, {
                 method: "POST",
                 headers: { "Content-Type": "text/plain;charset=utf-8" },
                 body: JSON.stringify(payload)
@@ -1273,7 +1201,9 @@
         async function syncDataFromGoogleSheets(silent = false) {
             if (appState.isSyncing) return;
             appState.isSyncing = true;
-            if (!silent) showToast("Đang đồng bộ dữ liệu từ Google Sheets...");
+            const refreshIcon = document.getElementById("headerRefreshIcon");
+            if (refreshIcon) refreshIcon.classList.add("animate-spin");
+            if (!silent) showToast("Đang đồng bộ dữ liệu mới nhất...");
 
             try {
                 const res = await callGasApi({ action: "getData" });
@@ -1340,9 +1270,10 @@
                     if (!silent) showToast("Đã đồng bộ dữ liệu mới nhất từ Google Sheets!");
                 }
             } catch (err) {
-                if (!silent) showToast("Đang dùng dữ liệu ngoại tuyến (Chưa thể kết nối Sheets).");
+                if (!silent) showToast("Đang dùng dữ liệu ngoại tuyến (Chưa thể kết nối mạng).");
             } finally {
                 appState.isSyncing = false;
+                if (refreshIcon) refreshIcon.classList.remove("animate-spin");
             }
         }
 
@@ -1468,14 +1399,6 @@
             }
         }
 
-        function quickLogin(maNV, pin) {
-            document.getElementById("loginIdInput").value = maNV;
-            document.getElementById("loginPinInput").value = pin;
-            validateLoginField("id");
-            validateLoginField("pin");
-            handleLoginSubmit(new Event("submit"));
-        }
-
         function resetLoginValidation() {
             document.getElementById("loginErrorSummary").classList.remove("is-open");
             ["Id", "Pin"].forEach(f => {
@@ -1591,6 +1514,7 @@
             const profOut = document.getElementById("profileLoggedOutView");
             const profIn = document.getElementById("profileLoggedInView");
             const adminCard = document.getElementById("adminCard");
+            const mySubCard = document.getElementById("mySubmissionsCard");
             const btnChangePin = document.getElementById("btnChangePin");
             const btnLogout = document.getElementById("btnLogout");
 
@@ -1601,6 +1525,7 @@
                 profOut.classList.remove("hidden");
                 profIn.classList.add("hidden");
                 adminCard.classList.add("hidden");
+                if (mySubCard) mySubCard.classList.add("hidden");
                 btnChangePin.classList.add("hidden");
                 btnLogout.classList.add("hidden");
                 return;
@@ -1633,6 +1558,35 @@
             document.getElementById("statPoints").textContent = latestUser.diem;
             document.getElementById("statPosts").textContent = myApprovedPosts.length;
             document.getElementById("statLikes").textContent = totalLikesReceived;
+
+            // Hiển thị danh sách bài đóng góp của cá nhân & trạng thái duyệt
+            if (mySubCard) {
+                mySubCard.classList.remove("hidden");
+                const myAllPosts = appState.posts.filter(p => p.maTacGia === latestUser.maNV);
+                document.getElementById("mySubmissionsCount").textContent = `${myAllPosts.length} bài`;
+                const mySubList = document.getElementById("mySubmissionsList");
+                if (myAllPosts.length === 0) {
+                    mySubList.innerHTML = `<p class="text-xs italic" style="color: var(--ux-text-muted);">Bạn chưa gửi bài đóng góp nào.</p>`;
+                } else {
+                    mySubList.innerHTML = myAllPosts.map(p => {
+                        let statusBadge = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold" style="background-color: var(--ux-accent-soft); color: var(--ux-accent);">Chờ duyệt</span>`;
+                        if (p.trangThai === "DaDuyet") {
+                            statusBadge = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold" style="background-color: var(--ux-success-soft); color: var(--ux-success);">Đã đăng</span>`;
+                        } else if (p.trangThai === "TuChoi") {
+                            statusBadge = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold" style="background-color: var(--ux-danger-soft); color: var(--ux-danger);">Chưa duyệt</span>`;
+                        }
+                        return `
+                            <div onclick="openDetailModal('${p.id}')" class="p-2.5 rounded-xl border flex items-center justify-between gap-2 cursor-pointer hover:opacity-85" style="background-color: var(--ux-surface-alt); border-color: var(--ux-border);">
+                                <div class="min-w-0 flex-1">
+                                    <div class="font-semibold text-xs truncate">${escapeHtml(p.tieuDe)}</div>
+                                    <div class="text-[10px] mt-0.5" style="color: var(--ux-text-muted);">${escapeHtml(p.ngayDang)}${p.nguoiDuyet ? ' • Duyệt bởi: ' + escapeHtml(p.nguoiDuyet) : ''}</div>
+                                </div>
+                                ${statusBadge}
+                            </div>
+                        `;
+                    }).join("");
+                }
+            }
 
             // Hiển thị quyền duyệt bài cho Bí thư, Phó Bí thư, Quản trị
             if (canApprovePosts(latestUser)) {
@@ -1805,11 +1759,15 @@
             currentDailyStoryId = dailyStory.id;
 
             const isLiked = appState.currentUser && dailyStory.likes.includes(appState.currentUser.maNV);
+            const hasReadToday = appState.currentUser && appState.dailyReadDate === `${appState.currentUser.maNV}_${dateStr}`;
 
             document.getElementById("dailyHeroContent").innerHTML = `
-                <h2 onclick="openDetailModal('${dailyStory.id}')" class="font-bold text-lg sm:text-xl leading-snug cursor-pointer hover:opacity-80">
-                    ${escapeHtml(dailyStory.tieuDe)}
-                </h2>
+                <div class="flex items-start justify-between gap-2">
+                    <h2 onclick="openDetailModal('${dailyStory.id}')" class="font-bold text-lg sm:text-xl leading-snug cursor-pointer hover:opacity-80">
+                        ${escapeHtml(dailyStory.tieuDe)}
+                    </h2>
+                    ${hasReadToday ? `<span class="px-2.5 py-1 rounded-full text-[10px] font-bold shrink-0" style="background-color: var(--ux-success-soft); color: var(--ux-success);">✓ Đã đọc hôm nay</span>` : ''}
+                </div>
                 <blockquote class="p-3.5 rounded-xl border-l-4 font-serif italic text-xs sm:text-sm" style="background-color: var(--ux-surface-alt); border-color: var(--ux-accent);">
                     ${escapeHtml(dailyStory.trichDan)}
                 </blockquote>
@@ -2058,6 +2016,21 @@
 
             document.getElementById("detailModal").classList.remove("hidden");
             document.body.style.overflow = "hidden";
+
+            // Điểm danh đọc bài mỗi ngày (+1 điểm/ngày khi mở bài ghim trong ngày)
+            if (appState.currentUser && postId === currentDailyStoryId) {
+                const today = new Date();
+                const dateStr = `${String(today.getDate()).padStart(2, '0')}/${String(today.getMonth() + 1).padStart(2, '0')}/${today.getFullYear()}`;
+                const readKey = `${appState.currentUser.maNV}_${dateStr}`;
+                if (appState.dailyReadDate !== readKey) {
+                    appState.dailyReadDate = readKey;
+                    const me = appState.users.find(u => u.maNV === appState.currentUser.maNV);
+                    if (me) me.diem += 1;
+                    saveStateToStorage();
+                    renderAll();
+                    showToast("Điểm danh đọc Lời Bác dạy hôm nay (+1 điểm thi đua)!");
+                }
+            }
 
             stopSpeech();
             if (appState.settings.autoSpeech) {
@@ -2507,11 +2480,6 @@
             updateSwitchUI("toggleAutoSpeechBtn", appState.settings.autoSpeech);
             updateSwitchUI("toggleOfflineBtn", appState.settings.offlineCache);
 
-            const statusLabel = document.getElementById("sheetsStatusLabel");
-            if (statusLabel) {
-                statusLabel.textContent = appState.sheetsUrl ? "Đã kết nối Google Sheets Chi bộ Đồng Tâm" : "Đang chạy dữ liệu nội bộ";
-            }
-
             const rateBtn = document.getElementById("speechRateBtn");
             if (rateBtn) {
                 rateBtn.textContent = `${(appState.settings.speechRate || 1.0).toFixed(1)}x`;
@@ -2616,7 +2584,7 @@
             closeUtilityModal();
             syncDataFromGoogleSheets(false);
         }
-
+        // Cửa sổ phụ: Đổi mã PIN / Hướng dẫn cài đặt
         function openChangePinModal() {
             document.getElementById("utilModalTitle").textContent = "Đổi mã PIN đăng nhập";
             document.getElementById("utilModalBody").innerHTML = `

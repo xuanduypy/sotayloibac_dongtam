@@ -897,15 +897,20 @@
 
     <script>
         // =========================================================================
-        // 1. CẤU HÌNH KẾT NỐI MÁY CHỦ GOOGLE SHEETS (ẨN TRONG MÃ NGUỒN)
+        // 1. CẤU HÌNH KẾT NỐI MÁY CHỦ GOOGLE SHEETS & ĐƯỜNG LINK CHÍNH THỨC
         // =========================================================================
+        const APP_PUBLIC_URL = "https://sotayloibacdongtam.vercel.app";
         const GAS_API_URL = "https://script.google.com/macros/s/AKfycbzxO__eSZTeI-zkfq4nBSizZRHiONd20H4L05Z6zS1XY_287HWlP66T_3xBb18Nvu5a1A/exec";
 
         // =========================================================================
-        // 2. DỮ LIỆU KHỞI TẠO BAN ĐẦU (KHO LỜI BÁC DẠY & GƯƠNG SÁNG ĐỒNG TÂM)
+        // 2. DỮ LIỆU MẪU CHUẨN & TRẠNG THÁI ỨNG DỤNG
         // =========================================================================
         const INITIAL_USERS = [
-            { maNV: "NV01", hoTen: "Huỳnh Xuân Duy", boPhan: "Tổ Vận hành", quyenHan: "Quản trị", maPIN: "1234", diem: 0 }
+            { maNV: "NV01", hoTen: "Huỳnh Xuân Duy", boPhan: "Tổ Vận hành", quyenHan: "Admin", maPIN: "1234", trangThai: "HoatDong", diemTichLuy: 35 },
+            { maNV: "BT01", hoTen: "Nguyễn Văn Minh", boPhan: "Chi ủy / Ban Giám đốc", quyenHan: "BiThu", maPIN: "1234", trangThai: "HoatDong", diemTichLuy: 40 },
+            { maNV: "PBT01", hoTen: "Trần Thanh Hải", boPhan: "Chi ủy / Kỹ thuật", quyenHan: "PhoBiThu", maPIN: "1234", trangThai: "HoatDong", diemTichLuy: 30 },
+            { maNV: "NV02", hoTen: "Nguyễn Phú Việt Cường", boPhan: "Tổ Vận hành", quyenHan: "ThanhVien", maPIN: "1234", trangThai: "HoatDong", diemTichLuy: 28 },
+            { maNV: "NV03", hoTen: "Lê Thị Hồng Nhung", boPhan: "Hành chính - Khách hàng", quyenHan: "ThanhVien", maPIN: "1234", trangThai: "HoatDong", diemTichLuy: 22 }
         ];
 
         const INITIAL_POSTS = [
@@ -913,150 +918,107 @@
                 id: "BV01",
                 loaiBai: "LoiBacDay",
                 chuDe: "Tiết kiệm & Chống lãng phí",
-                tieuDe: "Chiếc phong bì dùng lại nhiều lần",
-                trichDan: "«Một tờ giấy, một chiếc phong bì tuy nhỏ, nhưng hàng vạn cơ quan cùng tiết kiệm thì sẽ thành một món lợi lớn cho dân, cho nước.»",
-                noiDung: "Trong suốt quá trình làm việc tại Phủ Chủ tịch, Bác Hồ luôn giữ thói quen sử dụng lại những chiếc phong bì công văn cũ bằng cách dán đè giấy trắng lên mặt trước hoặc lộn trái phong bì để dùng tiếp. Người trân trọng từng mẩu giấy, từng giọt mực vì hiểu rằng mọi vật chất đều kết tinh từ mồ hôi, công sức của nhân dân.",
-                lienHeThucTe: "Tại Nhà máy Nước Đồng Tâm, thực hành tiết kiệm bắt đầu từ những việc nhỏ nhất: in ấn hai mặt, tắt thiết bị điện khi hết ca, tận dụng vật tư phụ tùng còn tốt và số hóa nhật ký vận hành bằng mã QR.",
+                tieuDe: "Chiếc phong bì dùng lại nhiều lần – Tiết kiệm từ những việc nhỏ nhất",
+                trichDan: "“Một chiếc phong bì tuy nhỏ, nhưng nếu biết tiết kiệm, nhiều cái cộng lại sẽ thành của cải lớn cho tập thể và đất nước.”",
+                noiDung: "Trong sinh hoạt và làm việc hằng ngày, Bác Hồ luôn trân trọng từng mẩu giấy, từng chiếc phong bì cũ còn sử dụng được. Với Bác, tiết kiệm không phải là keo kiệt mà là nâng niu công sức lao động và nguồn lực chung.",
+                lienHeThucTe: "Tại Nhà máy Nước Đồng Tâm, tiết kiệm bắt đầu từ việc sử dụng điện bơm và hóa chất đúng quy trình, in ấn hợp lý, quản lý vật tư phụ tùng chặt chẽ và kiểm soát thất thoát nước trên từng tuyến ống.",
                 linkAnh: "",
-                tacGia: "Ban Tuyên giáo Chi bộ",
-                maTacGia: "NV01",
+                tacGia: "Chi bộ NMN Đồng Tâm",
+                maTacGia: "BT01",
                 ngayDang: "01/11/2026",
                 trangThai: "DaDuyet",
-                nguoiDuyet: "Chi ủy Đồng Tâm",
-                likes: []
+                nguoiDuyet: "Nguyễn Văn Minh",
+                likes: ["NV01", "NV02", "NV03"]
             },
             {
                 id: "BV02",
                 loaiBai: "LoiBacDay",
                 chuDe: "Trách nhiệm & Kỹ thuật",
-                tieuDe: "Bác Hồ thăm Nhà máy Nước Yên Phụ",
-                trichDan: "«Nước sạch là nhu cầu thiết yếu hằng ngày của nhân dân. Các cô, các chú phải giữ gìn máy móc thật tốt, bảo đảm nước luôn sạch và chảy đều đến từng nhà.»",
-                noiDung: "Khi đến thăm Nhà máy Nước Yên Phụ (Hà Nội), Bác Hồ đã đi kiểm tra tận khu vực bể lắng, bể lọc và phòng máy bơm. Bác ân cần dặn dò cán bộ, công nhân ngành nước phải coi việc giữ gìn vệ sinh nguồn nước và vận hành máy móc an toàn như giữ gìn sức khỏe của chính người thân mình.",
-                lienHeThucTe: "Mỗi ca trực vận hành tại Nhà máy Nước Đồng Tâm cần tuân thủ nghiêm ngặt quy trình kiểm tra thông số SCADA, định lượng hóa chất chuẩn xác, không chủ quan bỏ qua bất kỳ dấu hiệu bất thường nào của hệ thống.",
+                tieuDe: "Quý trọng thời gian và giữ vững kỷ luật trong công việc",
+                trichDan: "“Thời gian là vốn quý. Làm việc gì cũng phải có kế hoạch, đúng giờ, trách nhiệm và giữ chữ tín.”",
+                noiDung: "Bác Hồ luôn căn dặn cán bộ, công nhân viên làm việc khoa học, tránh chậm trễ, đùn đẩy hoặc làm qua loa đại khái gây ảnh hưởng đến tập thể.",
+                lienHeThucTe: "Trong ca trực vận hành nhà máy nước, ghi chép thông số chính xác, phát hiện sớm dấu hiệu bất thường và bàn giao ca rõ ràng giúp xử lý sự cố kịp thời, giữ dòng nước sạch liên tục, an toàn.",
                 linkAnh: "",
-                tacGia: "Ban Tuyên giáo Chi bộ",
-                maTacGia: "NV01",
-                ngayDang: "03/11/2026",
+                tacGia: "Chi bộ NMN Đồng Tâm",
+                maTacGia: "PBT01",
+                ngayDang: "05/11/2026",
                 trangThai: "DaDuyet",
-                nguoiDuyet: "Chi ủy Đồng Tâm",
-                likes: []
+                nguoiDuyet: "Nguyễn Văn Minh",
+                likes: ["NV01", "NV02"]
             },
             {
                 id: "BV03",
                 loaiBai: "LoiBacDay",
-                chuDe: "Tiết kiệm & Chống lãng phí",
-                tieuDe: "Tiết kiệm thời gian là quý trọng công sức tập thể",
-                trichDan: "«Thời gian là vàng bạc. Một việc đáng lẽ làm một giờ mà kéo dài thành hai, ba giờ vì thiếu tổ chức, thiếu tập trung thì đó cũng là lãng phí.»",
-                noiDung: "Trong tác phẩm “Cần, Kiệm, Liêm, Chính”, Bác Hồ phân tích rất sâu sắc rằng lãng phí thời gian còn tai hại hơn lãng phí tiền bạc, vì tiền bạc mất đi có thể làm ra lại được, còn thời gian đã qua thì không bao giờ lấy lại được.",
-                lienHeThucTe: "Chuẩn bị đầy đủ dụng cụ trước khi bảo trì, bàn giao ca trực rõ ràng mạch lạc và phối hợp nhịp nhàng giữa tổ Vận hành – Bảo trì giúp xử lý sự cố đường ống nhanh chóng, giảm thời gian gián đoạn cấp nước.",
+                chuDe: "Đạo đức & Phục vụ",
+                tieuDe: "Phụng sự nhân dân – Đặt lợi ích chung lên trên hết",
+                trichDan: "“Việc gì có lợi cho dân, ta phải hết sức làm. Việc gì có hại đến dân, ta phải hết sức tránh.”",
+                noiDung: "Đạo đức cách mạng theo lời Bác thể hiện ở tinh thần tận tụy phục vụ, lắng nghe tâm tư và giải quyết công việc thấu tình đạt lý.",
+                lienHeThucTe: "Mỗi cán bộ, nhân viên Nhà máy Nước Đồng Tâm giữ thái độ lịch sự, tận tâm khi tiếp nhận phản ánh khách hàng, phối hợp xử lý nhanh chóng và minh bạch trong từng khâu phục vụ.",
                 linkAnh: "",
-                tacGia: "Ban Tuyên giáo Chi bộ",
-                maTacGia: "NV01",
-                ngayDang: "05/11/2026",
+                tacGia: "Chi bộ NMN Đồng Tâm",
+                maTacGia: "BT01",
+                ngayDang: "10/11/2026",
                 trangThai: "DaDuyet",
-                nguoiDuyet: "Chi ủy Đồng Tâm",
-                likes: []
+                nguoiDuyet: "Trần Thanh Hải",
+                likes: ["NV01", "NV03"]
             },
             {
                 id: "BV04",
                 loaiBai: "LoiBacDay",
-                chuDe: "Đạo đức & Phục vụ",
-                tieuDe: "25.000 đồng tiền tiết kiệm gửi tặng bộ đội phòng không",
-                trichDan: "«Tiết kiệm không phải là bủn xỉn. Khi không nên chi thì một đồng xu cũng không tiêu; khi có việc đáng làm, việc ích lợi cho đồng bào, cho Tổ quốc thì bao nhiêu công, bao nhiêu của cũng vui lòng.»",
-                noiDung: "Mùa hè năm 1967, biết tin bộ đội phòng không trực chiến trên nóc nhà cao tầng giữa trời nắng gắt, Bác Hồ đã trích toàn bộ 25.000 đồng tiền tiết kiệm từ nhuận bút viết báo của mình gửi tặng để mua nước giải khát cho các chiến sĩ.",
-                lienHeThucTe: "Tiết kiệm điện năng bơm, tối ưu hóa chất và giảm tỷ lệ thất thoát nước tại nhà máy không phải là cắt xén quy trình an toàn, mà là tạo nguồn lực tái đầu tư thiết bị và nâng cao chất lượng phục vụ khách hàng.",
+                chuDe: "Tiết kiệm & Chống lãng phí",
+                tieuDe: "Tiết kiệm đúng cách – Không cắt giảm chất lượng và an toàn",
+                trichDan: "“Thực hành tiết kiệm phải đi đôi với nâng cao năng suất, bảo đảm chất lượng và an toàn lao động.”",
+                noiDung: "Bác nhấn mạnh tiết kiệm không đồng nghĩa với làm ẩu, cắt xén vật tư thiết yếu hay xem nhẹ an toàn của người lao động.",
+                lienHeThucTe: "Tối ưu hóa chi phí vận hành tại nhà máy nước phải luôn gắn với tiêu chuẩn chất lượng nước sạch, quy trình an toàn điện – hóa chất và bảo trì phòng ngừa định kỳ.",
                 linkAnh: "",
-                tacGia: "Ban Tuyên giáo Chi bộ",
-                maTacGia: "NV01",
-                ngayDang: "08/11/2026",
-                trangThai: "DaDuyet",
-                nguoiDuyet: "Chi ủy Đồng Tâm",
-                likes: []
-            },
-            {
-                id: "BV05",
-                loaiBai: "LoiBacDay",
-                chuDe: "Trách nhiệm & Kỹ thuật",
-                tieuDe: "Bài học từ chiếc đồng hồ",
-                trichDan: "«Trong chiếc đồng hồ, mỗi bộ phận đều có nhiệm vụ riêng; không bộ phận nào được phép ngừng chạy hoặc tranh việc của bộ phận khác thì đồng hồ mới chỉ giờ đúng.»",
-                noiDung: "Năm 1954, khi cán bộ dự hội nghị bàn về điều động công tác có tâm lý kén chọn vị trí, Bác Hồ đã lấy ví dụ về chiếc đồng hồ quả quýt để giảng giải về tinh thần đoàn kết, kỷ luật và sự phối hợp đồng bộ trong một tập thể.",
-                lienHeThucTe: "Từ trạm bơm nước thô Sông Tiền, cụm xử lý, phòng hóa nghiệm đến mạng lưới cấp nước đều là những mắt xích không thể tách rời; mỗi vị trí làm tròn trách nhiệm sẽ bảo đảm dòng nước sạch thông suốt.",
-                linkAnh: "",
-                tacGia: "Ban Tuyên giáo Chi bộ",
-                maTacGia: "NV01",
-                ngayDang: "12/11/2026",
-                trangThai: "DaDuyet",
-                nguoiDuyet: "Chi ủy Đồng Tâm",
-                likes: []
-            },
-            {
-                id: "BV06",
-                loaiBai: "LoiBacDay",
-                chuDe: "Đạo đức & Phục vụ",
-                tieuDe: "Việc gì lợi cho dân phải hết sức làm",
-                trichDan: "«Việc gì lợi cho dân, ta phải hết sức làm. Việc gì hại đến dân, ta phải hết sức tránh. Chúng ta phải yêu dân, kính dân thì dân mới yêu ta, kính ta.»",
-                noiDung: "Ngay từ những ngày đầu thành lập nước, trong thư gửi Ủy ban nhân dân các kỳ, tỉnh, huyện và làng, Bác Hồ đã đặt lợi ích và sự hài lòng của nhân dân làm thước đo cao nhất cho mọi hoạt động phục vụ.",
-                lienHeThucTe: "Tiếp tục lan tỏa mô hình “Nụ cười công sở – phục vụ khách hàng tận tâm”: lắng nghe phản ánh của người dân về áp lực, chất lượng nước, giải thích thấu đáo và xử lý dứt điểm không né tránh.",
-                linkAnh: "",
-                tacGia: "Ban Tuyên giáo Chi bộ",
+                tacGia: "Chi bộ NMN Đồng Tâm",
                 maTacGia: "NV01",
                 ngayDang: "15/11/2026",
                 trangThai: "DaDuyet",
-                nguoiDuyet: "Chi ủy Đồng Tâm",
-                likes: []
+                nguoiDuyet: "Nguyễn Văn Minh",
+                likes: ["NV02"]
             },
             {
-                id: "GS01",
+                id: "BV05",
                 loaiBai: "GuongSang",
-                chuDe: "Gương sáng Đồng Tâm",
-                tieuDe: "Cải tiến dụng cụ lắp Coupling động cơ bằng ty ren",
+                chuDe: "Trách nhiệm & Kỹ thuật",
+                tieuDe: "Cải tiến thao tác lắp Coupling động cơ bằng ty ren an toàn, nhanh gọn",
                 trichDan: "",
-                noiDung: "Tổ kỹ thuật bảo trì đã nghiên cứu thay thế phương pháp dùng cảo cơ khí truyền thống bằng bộ dụng cụ ty ren chuyên dụng khi tháo lắp Coupling động cơ bơm công suất lớn.",
-                lienHeThucTe: "Sáng kiến giúp giảm hơn 50% thời gian thao tác, giảm sức lao động nặng nhọc, tránh hư hỏng bạc đạn trục động cơ và bảo đảm an toàn tuyệt đối cho anh em bảo trì.",
+                noiDung: "Đội ngũ kỹ thuật – vận hành chủ động cải tiến dụng cụ thao tác lắp Coupling động cơ thay cho phương pháp cũ, giúp giảm sức lao động, rút ngắn thời gian bảo trì và tăng an toàn thiết bị.",
+                lienHeThucTe: "Lan tỏa tinh thần sáng kiến Kaizen thiết thực trong từng tổ ca tại Nhà máy Nước Đồng Tâm, góp phần tiết kiệm thời gian và chi phí vận hành.",
                 linkAnh: "",
-                tacGia: "Tổ Kỹ thuật Bảo trì",
-                maTacGia: "NV01",
-                ngayDang: "18/11/2026",
+                tacGia: "Nguyễn Phú Việt Cường",
+                maTacGia: "NV02",
+                ngayDang: "20/11/2026",
                 trangThai: "DaDuyet",
-                nguoiDuyet: "Chi ủy Đồng Tâm",
-                likes: []
-            },
-            {
-                id: "GS02",
-                loaiBai: "GuongSang",
-                chuDe: "Gương sáng Đồng Tâm",
-                tieuDe: "Số hóa nhật ký kiểm tra thiết bị ca trực bằng mã QR",
-                trichDan: "",
-                noiDung: "Đoàn viên thanh niên và tổ vận hành đã triển khai dán mã QR tại các cụm bơm và tủ điện; nhân viên trực ca quét mã trên điện thoại để ghi nhận thông số kiểm tra tức thì.",
-                lienHeThucTe: "Giảm đáng kể giấy in sổ sách hằng tháng, giúp lãnh đạo nhà máy theo dõi lịch sử bảo trì thiết bị minh bạch và phát hiện sớm nguy cơ sự cố.",
-                linkAnh: "",
-                tacGia: "Chi đoàn Thanh niên",
-                maTacGia: "NV01",
-                ngayDang: "22/11/2026",
-                trangThai: "DaDuyet",
-                nguoiDuyet: "Chi ủy Đồng Tâm",
-                likes: []
+                nguoiDuyet: "Nguyễn Văn Minh",
+                likes: ["NV01", "BT01", "PBT01", "NV03"]
             }
         ];
 
-        const INITIAL_COMMENTS = [];
+        const INITIAL_COMMENTS = [
+            {
+                id: "CMT01",
+                maBaiViet: "BV01",
+                hoTen: "Nguyễn Phú Việt Cường",
+                boPhan: "Tổ Vận hành",
+                noiDung: "Ca trực hôm nay rà soát kỹ các điểm van xả và tối ưu chế độ bơm theo lưu lượng thực tế.",
+                thoiGian: "20/11 08:15"
+            }
+        ];
 
-        // =========================================================================
-        // 3. QUẢN LÝ TRẠNG THÁI ỨNG DỤNG & BIẾN TOÀN CỤC
-        // =========================================================================
         let appState = {
             currentUser: null,
-            users: [],
-            posts: [],
-            comments: [],
-            isSyncing: false,
-            dailyReadDate: "",
+            users: [...INITIAL_USERS],
+            posts: [...INITIAL_POSTS],
+            comments: [...INITIAL_COMMENTS],
             settings: {
                 theme: "light",
                 fontSize: "normal",
                 autoSpeech: false,
                 offlineCache: true,
-                speechRate: 0.95
+                speechRate: 1.0,
+                lastDailyCheckinDate: ""
             }
         };
 
@@ -1067,12 +1029,68 @@
         let compressedBase64Image = "";
         let deferredInstallPrompt = null;
 
-        // Lắng nghe sự kiện cài đặt PWA trực tiếp trên Android / Chrome
+        // =========================================================================
+        // 3. LƯU & KHÔI PHỤC TRẠNG THÁI TỪ LOCALSTORAGE
+        // =========================================================================
+        function saveStateToStorage() {
+            try {
+                localStorage.setItem("dt_settings", JSON.stringify(appState.settings));
+                localStorage.setItem("dt_user", JSON.stringify(appState.currentUser));
+                localStorage.setItem("dt_users", JSON.stringify(appState.users));
+                if (appState.settings.offlineCache) {
+                    const cachedPosts = appState.posts.slice(0, 30);
+                    localStorage.setItem("dt_posts", JSON.stringify(cachedPosts));
+                    localStorage.setItem("dt_comments", JSON.stringify(appState.comments.slice(-100)));
+                }
+                updateCacheSizeDisplay();
+            } catch (err) {
+                console.warn("Không thể lưu bộ nhớ tạm:", err);
+            }
+        }
+
+        function loadStateFromStorage() {
+            try {
+                const savedSettings = localStorage.getItem("dt_settings");
+                if (savedSettings) {
+                    appState.settings = { ...appState.settings, ...JSON.parse(savedSettings) };
+                }
+                const savedUser = localStorage.getItem("dt_user");
+                if (savedUser) {
+                    appState.currentUser = JSON.parse(savedUser);
+                }
+                const savedUsers = localStorage.getItem("dt_users");
+                if (savedUsers) {
+                    const parsedUsers = JSON.parse(savedUsers);
+                    if (Array.isArray(parsedUsers) && parsedUsers.length > 0) {
+                        appState.users = parsedUsers;
+                    }
+                }
+                const savedPosts = localStorage.getItem("dt_posts");
+                if (savedPosts) {
+                    const parsedPosts = JSON.parse(savedPosts);
+                    if (Array.isArray(parsedPosts) && parsedPosts.length > 0) {
+                        appState.posts = parsedPosts;
+                    }
+                }
+                const savedComments = localStorage.getItem("dt_comments");
+                if (savedComments) {
+                    const parsedComments = JSON.parse(savedComments);
+                    if (Array.isArray(parsedComments)) {
+                        appState.comments = parsedComments;
+                    }
+                }
+            } catch (err) {
+                console.warn("Lỗi khôi phục bộ nhớ tạm:", err);
+            }
+            updateCacheSizeDisplay();
+        }
+
+        // Lắng nghe sự kiện cài đặt PWA trên trình duyệt hỗ trợ
         window.addEventListener("beforeinstallprompt", (e) => {
             e.preventDefault();
             deferredInstallPrompt = e;
-            const lbl = document.getElementById("installAppBtnLabel");
-            if (lbl) lbl.textContent = "Cài đặt ngay lên màn hình chính (1 chạm)";
+            const label = document.getElementById("installAppBtnLabel");
+            if (label) label.textContent = "Cài đặt ứng dụng ngay vào thiết bị này";
         });
 
         function triggerInstallOrGuide() {
@@ -1086,655 +1104,250 @@
             }
         }
 
-        function loadStateFromStorage() {
-            try {
-                const savedUser = localStorage.getItem("dt_current_user");
-                const savedUsers = localStorage.getItem("dt_users");
-                const savedPosts = localStorage.getItem("dt_posts");
-                const savedComments = localStorage.getItem("dt_comments");
-                const savedSettings = localStorage.getItem("dt_settings");
-                const savedDailyRead = localStorage.getItem("dt_daily_read_date");
-
-                appState.currentUser = savedUser ? JSON.parse(savedUser) : null;
-                appState.users = savedUsers ? JSON.parse(savedUsers) : INITIAL_USERS;
-                appState.posts = savedPosts ? JSON.parse(savedPosts) : INITIAL_POSTS;
-                appState.comments = savedComments ? JSON.parse(savedComments) : INITIAL_COMMENTS;
-                appState.dailyReadDate = savedDailyRead || "";
-                if (savedSettings) {
-                    appState.settings = Object.assign(appState.settings, JSON.parse(savedSettings));
-                }
-            } catch (err) {
-                appState.users = INITIAL_USERS;
-                appState.posts = INITIAL_POSTS;
-                appState.comments = INITIAL_COMMENTS;
-            }
-        }
-
-        function saveStateToStorage() {
-            if (!appState.settings.offlineCache) return;
-            try {
-                localStorage.setItem("dt_users", JSON.stringify(appState.users));
-                localStorage.setItem("dt_posts", JSON.stringify(appState.posts.slice(0, 40)));
-                localStorage.setItem("dt_comments", JSON.stringify(appState.comments.slice(0, 100)));
-                localStorage.setItem("dt_settings", JSON.stringify(appState.settings));
-                localStorage.setItem("dt_daily_read_date", appState.dailyReadDate || "");
-                if (appState.currentUser) {
-                    localStorage.setItem("dt_current_user", JSON.stringify(appState.currentUser));
-                } else {
-                    localStorage.removeItem("dt_current_user");
-                }
-                updateCacheSizeDisplay();
-            } catch (e) {
-                showToast("Bộ nhớ trình duyệt gần đầy, vui lòng làm sạch bộ nhớ tạm.");
-            }
-        }
-
-        // Gọi API Google Apps Script (ẩn hoàn toàn link trong mã nguồn)
+        // =========================================================================
+        // 4. KẾT NỐI ĐỒNG BỘ VỚI GOOGLE APPS SCRIPT API
+        // =========================================================================
         async function callGasApi(payload) {
-            const response = await fetch(GAS_API_URL, {
-                method: "POST",
-                headers: { "Content-Type": "text/plain;charset=utf-8" },
-                body: JSON.stringify(payload)
-            });
-            if (!response.ok) {
-                throw new Error("Không thể kết nối máy chủ Google Sheets.");
-            }
+            if (!GAS_API_URL) throw new Error("Chưa cấu hình API");
+            const isGet = payload.action === "getData";
+            const url = isGet
+                ? `${GAS_API_URL}?action=getData&t=${Date.now()}`
+                : GAS_API_URL;
+            const options = isGet
+                ? { method: "GET" }
+                : {
+                    method: "POST",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify(payload)
+                };
+            const response = await fetch(url, options);
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
             return await response.json();
         }
 
-        // Đồng bộ dữ liệu từ Google Sheets (giữ lại bài mẫu khởi đầu nếu Sheets chưa có bài)
         async function syncDataFromGoogleSheets(silent = false) {
-            if (appState.isSyncing) return;
-            appState.isSyncing = true;
-            const refreshIcon = document.getElementById("headerRefreshIcon");
-            if (refreshIcon) refreshIcon.classList.add("animate-spin");
-            if (!silent) showToast("Đang đồng bộ dữ liệu mới nhất...");
-
+            const icon = document.getElementById("headerRefreshIcon");
+            if (icon) icon.classList.add("rotate-180");
             try {
                 const res = await callGasApi({ action: "getData" });
                 if (res && res.status === "success") {
-                    if (Array.isArray(res.leaderboard) && res.leaderboard.length > 0) {
-                        appState.users = res.leaderboard.map(u => {
-                            const existing = appState.users.find(old => old.maNV.toUpperCase() === String(u.maNV).toUpperCase());
-                            return {
-                                maNV: u.maNV,
-                                hoTen: u.hoTen,
-                                boPhan: u.boPhan,
-                                quyenHan: existing ? existing.quyenHan : "ThanhVien",
-                                maPIN: existing ? existing.maPIN : "1234",
-                                diem: Number(u.diem) || 0
-                            };
-                        });
-                    }
-
                     if (Array.isArray(res.posts) && res.posts.length > 0) {
-                        const remotePosts = res.posts.map(p => {
-                            let parsedContent = p.noiDung || "";
-                            let parsedQuote = "";
-                            let parsedTopic = p.loaiBai === "GuongSang" ? "Gương sáng Đồng Tâm" : "Tiết kiệm & Chống lãng phí";
-                            // Tách trích dẫn nếu được lưu kèm trong nội dung
-                            if (parsedContent.startsWith("«")) {
-                                const endQuoteIdx = parsedContent.indexOf("»\n\n");
-                                if (endQuoteIdx !== -1) {
-                                    parsedQuote = parsedContent.slice(1, endQuoteIdx);
-                                    parsedContent = parsedContent.slice(endQuoteIdx + 3);
-                                }
-                            }
-                            return {
-                                id: String(p.id),
-                                loaiBai: p.loaiBai || "LoiBacDay",
-                                chuDe: parsedTopic,
-                                tieuDe: p.tieuDe || "",
-                                trichDan: parsedQuote,
-                                noiDung: parsedContent,
-                                lienHeThucTe: p.lienHeThucTe || "",
-                                linkAnh: p.linkAnh || "",
-                                tacGia: p.tacGia || "Thành viên",
-                                maTacGia: p.maTacGia || "",
-                                ngayDang: p.ngayDang || "",
-                                trangThai: p.trangThai || "DaDuyet",
-                                nguoiDuyet: p.nguoiDuyet || "",
-                                likes: Array.isArray(p.likes) ? p.likes : []
-                            };
-                        });
-
-                        // Gộp bài từ Sheets lên đầu và giữ bài mẫu làm nền nếu số lượng bài trên Sheets còn ít
-                        const remoteIds = new Set(remotePosts.map(item => item.id));
-                        const fallbackSamples = remotePosts.length < 4
-                            ? INITIAL_POSTS.filter(s => !remoteIds.has(s.id))
-                            : [];
-                        appState.posts = [...remotePosts, ...fallbackSamples];
+                        const mappedPosts = res.posts.map(p => ({
+                            id: p.id,
+                            loaiBai: p.loaiBai || "LoiBacDay",
+                            chuDe: p.chuDe || "Tiết kiệm & Chống lãng phí",
+                            tieuDe: p.tieuDe || "",
+                            trichDan: p.trichDan || "",
+                            noiDung: p.noiDung || "",
+                            lienHeThucTe: p.lienHeThucTe || "",
+                            linkAnh: normalizeDriveImageUrl(p.linkAnh || ""),
+                            tacGia: p.tacGia || "Cán bộ / Đảng viên",
+                            maTacGia: p.maTacGia || "",
+                            ngayDang: p.ngayDang || "",
+                            trangThai: p.trangThai || "DaDuyet",
+                            nguoiDuyet: p.nguoiDuyet || "",
+                            likes: Array.isArray(p.likes) ? p.likes : []
+                        }));
+                        // Giữ các bài mẫu nếu sheet chưa có bài nào
+                        appState.posts = mappedPosts;
                     }
-
-                    if (Array.isArray(res.comments) && res.comments.length > 0) {
+                    if (Array.isArray(res.comments)) {
                         appState.comments = res.comments;
                     }
-
+                    if (Array.isArray(res.leaderboard) && res.leaderboard.length > 0) {
+                        res.leaderboard.forEach(lb => {
+                            const existing = appState.users.find(u => u.maNV.toUpperCase() === String(lb.maNV).toUpperCase());
+                            if (existing) {
+                                existing.diemTichLuy = Number(lb.diem) || 0;
+                                existing.boPhan = lb.boPhan || existing.boPhan;
+                                existing.hoTen = lb.hoTen || existing.hoTen;
+                            } else {
+                                appState.users.push({
+                                    maNV: lb.maNV,
+                                    hoTen: lb.hoTen,
+                                    boPhan: lb.boPhan || "Nhà máy Nước Đồng Tâm",
+                                    quyenHan: "ThanhVien",
+                                    maPIN: "1234",
+                                    trangThai: "HoatDong",
+                                    diemTichLuy: Number(lb.diem) || 0
+                                });
+                            }
+                        });
+                        if (appState.currentUser) {
+                            const me = appState.users.find(u => u.maNV.toUpperCase() === String(appState.currentUser.maNV).toUpperCase());
+                            if (me) appState.currentUser.diemTichLuy = me.diemTichLuy;
+                        }
+                    }
                     saveStateToStorage();
                     renderAll();
-                    if (!silent) showToast("Đã đồng bộ dữ liệu mới nhất từ Google Sheets!");
+                    if (!silent) showToast("Đã đồng bộ dữ liệu mới nhất!");
                 }
             } catch (err) {
-                if (!silent) showToast("Đang dùng dữ liệu ngoại tuyến (Chưa thể kết nối mạng).");
+                if (!silent) showToast("Đang dùng dữ liệu lưu trên máy (chưa kết nối mạng).");
             } finally {
-                appState.isSyncing = false;
-                if (refreshIcon) refreshIcon.classList.remove("animate-spin");
+                if (icon) setTimeout(() => icon.classList.remove("rotate-180"), 500);
             }
         }
 
+        function normalizeDriveImageUrl(url) {
+            if (!url) return "";
+            const match = url.match(/\/d\/([a-zA-Z0-9_-]+)/) || url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+            if (match && match[1]) {
+                return `https://lh3.googleusercontent.com/d/${match[1]}`;
+            }
+            return url;
+        }
+
+        // =========================================================================
+        // 5. HIỂN THỊ TỔNG THỂ (BÀI GHIM HẰNG NGÀY, DANH SÁCH, XẾP HẠNG, CÁ NHÂN)
+        // =========================================================================
         function renderAll() {
-            updateAuthUI();
-            renderDailyHeroStory();
+            renderHeaderAndProfile();
+            renderDailyHero();
             renderHomeStories();
             renderExamplesTab();
             renderRankingTab();
-            updateCacheSizeDisplay();
-        }
-        async function handleLoginSubmit(e) {
-            e.preventDefault();
-            const idInp = document.getElementById("loginIdInput");
-            const pinInp = document.getElementById("loginPinInput");
-            const idVal = idInp.value.trim().toUpperCase();
-            const pinVal = pinInp.value.trim();
-
-            const errors = [];
-            if (idVal.length < 2) {
-                errors.push({ key: "id", input: idInp, label: "Mã nhân viên / Số điện thoại", msg: "Vui lòng nhập Mã nhân viên hoặc Số điện thoại hợp lệ." });
-            }
-            if (!/^\d{4}$/.test(pinVal)) {
-                errors.push({ key: "pin", input: pinInp, label: "Mã PIN 4 số", msg: "Mã PIN bắt buộc gồm đúng 4 chữ số." });
-            }
-
-            if (errors.length > 0) {
-                showLoginErrors(errors);
-                return;
-            }
-
-            const btn = document.getElementById("loginSubmitBtn");
-            btn.disabled = true;
-            btn.textContent = "Đang xác thực tài khoản...";
-
-            let authenticatedUser = null;
-
-            try {
-                // Ưu tiên xác thực trực tiếp qua Google Apps Script API
-                const res = await callGasApi({ action: "login", maNV: idVal, maPIN: pinVal });
-                if (res && res.status === "success" && res.user) {
-                    authenticatedUser = {
-                        maNV: res.user.maNV,
-                        hoTen: res.user.hoTen,
-                        boPhan: res.user.boPhan,
-                        quyenHan: normalizeRole(res.user.quyenHan),
-                        maPIN: pinVal,
-                        diem: Number(res.user.diemTichLuy) || 0
-                    };
-                } else if (res && res.status === "error") {
-                    // Nếu Sheets chưa nhập danh sách thì kiểm tra thêm tài khoản mẫu dự phòng
-                    const fallbackUser = INITIAL_USERS.find(u => u.maNV.toUpperCase() === idVal && u.maPIN === pinVal);
-                    if (fallbackUser) {
-                        authenticatedUser = fallbackUser;
-                    } else {
-                        btn.disabled = false;
-                        btn.textContent = "Đăng nhập";
-                        const targetKey = res.message.includes("PIN") ? "pin" : "id";
-                        const targetInp = targetKey === "pin" ? pinInp : idInp;
-                        showLoginErrors([{ key: targetKey, input: targetInp, label: targetKey === "pin" ? "Mã PIN" : "Tài khoản", msg: res.message }]);
-                        return;
-                    }
-                }
-            } catch (err) {
-                // Dự phòng ngoại tuyến khi mất mạng
-                const localUser = appState.users.find(u => u.maNV.toUpperCase() === idVal && u.maPIN === pinVal);
-                if (localUser) {
-                    authenticatedUser = localUser;
-                } else {
-                    btn.disabled = false;
-                    btn.textContent = "Đăng nhập";
-                    showLoginErrors([{ key: "id", input: idInp, label: "Đăng nhập", msg: "Sai thông tin hoặc chưa có kết nối mạng." }]);
-                    return;
-                }
-            }
-
-            btn.disabled = false;
-            document.getElementById("loginErrorSummary").classList.remove("is-open");
-            btn.style.backgroundColor = "var(--ux-success)";
-            btn.textContent = "Đăng nhập thành công!";
-
-            appState.currentUser = authenticatedUser;
-            const idx = appState.users.findIndex(u => u.maNV.toUpperCase() === authenticatedUser.maNV.toUpperCase());
-            if (idx >= 0) appState.users[idx] = authenticatedUser;
-            else appState.users.push(authenticatedUser);
-
-            saveStateToStorage();
-
-            setTimeout(() => {
-                closeLoginModal();
-                renderAll();
-                syncDataFromGoogleSheets(true);
-                showToast(`Xin chào đồng chí ${authenticatedUser.hoTen}!`);
-            }, 600);
+            renderNotifications();
         }
 
-        function openLoginModal() {
-            resetLoginValidation();
-            document.getElementById("loginModal").classList.remove("hidden");
-        }
-
-        function normalizeRole(roleRaw) {
-            const r = String(roleRaw || "").trim();
-            if (r === "BiThu" || r === "Bí thư") return "Bí thư";
-            if (r === "PhoBiThu" || r === "Phó Bí thư") return "Phó Bí thư";
-            if (r === "Admin" || r === "Quản trị") return "Quản trị";
-            return "Thành viên";
-        }
-
-        function closeLoginModal() {
-            document.getElementById("loginModal").classList.add("hidden");
-        }
-
-        function togglePinVisibility() {
-            const input = document.getElementById("loginPinInput");
-            const btn = event.target;
-            if (input.type === "password") {
-                input.type = "text";
-                btn.textContent = "Ẩn";
-            } else {
-                input.type = "password";
-                btn.textContent = "Hiện";
-            }
-        }
-
-        function resetLoginValidation() {
-            document.getElementById("loginErrorSummary").classList.remove("is-open");
-            ["Id", "Pin"].forEach(f => {
-                const inp = document.getElementById(`login${f}Input`);
-                inp.style.borderColor = "var(--ux-border)";
-                document.getElementById(`login${f}ErrorBox`).classList.remove("is-open");
-                document.getElementById(`login${f}Check`).classList.add("hidden");
-            });
-            const btn = document.getElementById("loginSubmitBtn");
-            btn.style.backgroundColor = "var(--ux-primary)";
-            btn.textContent = "Đăng nhập";
-        }
-
-        function validateLoginField(field) {
-            if (field === "id") {
-                const inp = document.getElementById("loginIdInput");
-                const val = inp.value.trim();
-                const valid = val.length >= 2;
-                if (valid) {
-                    inp.style.borderColor = "var(--ux-success)";
-                    document.getElementById("loginIdErrorBox").classList.remove("is-open");
-                    document.getElementById("loginIdCheck").classList.remove("hidden");
-                } else {
-                    document.getElementById("loginIdCheck").classList.add("hidden");
-                }
-                updateSummaryStrike();
-                return valid;
-            }
-            if (field === "pin") {
-                const inp = document.getElementById("loginPinInput");
-                const val = inp.value.trim();
-                const valid = /^\d{4}$/.test(val);
-                if (valid) {
-                    inp.style.borderColor = "var(--ux-success)";
-                    document.getElementById("loginPinErrorBox").classList.remove("is-open");
-                    document.getElementById("loginPinCheck").classList.remove("hidden");
-                } else {
-                    document.getElementById("loginPinCheck").classList.add("hidden");
-                }
-                updateSummaryStrike();
-                return valid;
-            }
-        }
-
-        function updateSummaryStrike() {
-            const idOk = document.getElementById("loginIdInput").value.trim().length >= 2;
-            const pinOk = /^\d{4}$/.test(document.getElementById("loginPinInput").value.trim());
-            const linkId = document.getElementById("errLink-id");
-            const linkPin = document.getElementById("errLink-pin");
-            if (linkId) linkId.style.textDecoration = idOk ? "line-through" : "none";
-            if (linkPin) linkPin.style.textDecoration = pinOk ? "line-through" : "none";
-            const rem = (idOk ? 0 : 1) + (pinOk ? 0 : 1);
-            const title = document.getElementById("loginErrorSummaryTitle");
-            if (title) title.textContent = rem > 0 ? `Có ${rem} trường cần kiểm tra lại:` : "Tất cả thông tin đã hợp lệ!";
-        }
-
-        function showLoginErrors(errors) {
-            const summary = document.getElementById("loginErrorSummary");
-            const linksList = document.getElementById("loginErrorLinks");
-            document.getElementById("loginErrorSummaryTitle").textContent = `Có ${errors.length} trường cần kiểm tra lại:`;
-
-            linksList.innerHTML = errors.map(err => `
-                <li>
-                    <button type="button" id="errLink-${err.key}" onclick="focusLoginField('${err.input.id}')" class="underline font-semibold text-left">
-                        ${err.label}: ${err.msg}
-                    </button>
-                </li>
-            `).join("");
-            summary.classList.add("is-open");
-
-            errors.forEach(err => {
-                err.input.style.borderColor = "var(--ux-danger)";
-                err.input.classList.remove("u244-shake");
-                void err.input.offsetWidth;
-                err.input.classList.add("u244-shake");
-                const box = document.getElementById(`login${err.key === 'id' ? 'Id' : 'Pin'}ErrorBox`);
-                const msg = document.getElementById(`login${err.key === 'id' ? 'Id' : 'Pin'}ErrorMsg`);
-                msg.textContent = err.msg;
-                box.classList.add("is-open");
-            });
-
-            errors[0].input.scrollIntoView({ behavior: "smooth", block: "center" });
-            errors[0].input.focus();
-        }
-
-        function focusLoginField(inputId) {
-            const el = document.getElementById(inputId);
-            if (el) {
-                el.scrollIntoView({ behavior: "smooth", block: "center" });
-                el.focus();
-            }
-        }
-
-        function logoutUser() {
-            appState.currentUser = null;
-            localStorage.removeItem("dt_current_user");
-            renderAll();
-            showToast("Đã đăng xuất khỏi tài khoản.");
-        }
-
-        function canApprovePosts(user) {
-            if (!user) return false;
-            const normalized = normalizeRole(user.quyenHan);
-            return ["Bí thư", "Phó Bí thư", "Quản trị"].includes(normalized);
-        }
-
-        function updateAuthUI() {
-            const user = appState.currentUser;
+        function renderHeaderAndProfile() {
             const loginBtn = document.getElementById("headerLoginBtn");
             const avatarBtn = document.getElementById("headerAvatarBtn");
-            const bellWrap = document.getElementById("notifBellWrapper");
-
-            const profOut = document.getElementById("profileLoggedOutView");
-            const profIn = document.getElementById("profileLoggedInView");
+            const bellWrapper = document.getElementById("notifBellWrapper");
+            const loggedOutView = document.getElementById("profileLoggedOutView");
+            const loggedInView = document.getElementById("profileLoggedInView");
             const adminCard = document.getElementById("adminCard");
             const mySubCard = document.getElementById("mySubmissionsCard");
             const btnChangePin = document.getElementById("btnChangePin");
             const btnLogout = document.getElementById("btnLogout");
 
+            const user = appState.currentUser;
             if (!user) {
                 loginBtn.classList.remove("hidden");
                 avatarBtn.classList.add("hidden");
-                bellWrap.classList.add("hidden");
-                profOut.classList.remove("hidden");
-                profIn.classList.add("hidden");
+                bellWrapper.classList.add("hidden");
+                loggedOutView.classList.remove("hidden");
+                loggedInView.classList.add("hidden");
                 adminCard.classList.add("hidden");
-                if (mySubCard) mySubCard.classList.add("hidden");
+                mySubCard.classList.add("hidden");
                 btnChangePin.classList.add("hidden");
                 btnLogout.classList.add("hidden");
                 return;
             }
 
-            // Đã đăng nhập
             loginBtn.classList.add("hidden");
             avatarBtn.classList.remove("hidden");
-            const nameParts = user.hoTen.trim().split(" ");
-            const lastName = nameParts[nameParts.length - 1];
-            document.getElementById("avatarInitial").textContent = lastName.charAt(0).toUpperCase();
-            document.getElementById("headerShortName").textContent = lastName;
-
-            profOut.classList.add("hidden");
-            profIn.classList.remove("hidden");
+            loggedOutView.classList.add("hidden");
+            loggedInView.classList.remove("hidden");
             btnChangePin.classList.remove("hidden");
             btnLogout.classList.remove("hidden");
 
-            // Cập nhật thông tin hồ sơ
-            const latestUser = appState.users.find(u => u.maNV === user.maNV) || user;
-            document.getElementById("profAvatarLetter").textContent = lastName.charAt(0).toUpperCase();
-            document.getElementById("profFullName").textContent = latestUser.hoTen;
-            document.getElementById("profRoleBadge").textContent = latestUser.quyenHan;
-            document.getElementById("profDept").textContent = `${latestUser.boPhan} • Mã NV: ${latestUser.maNV}`;
+            const nameParts = String(user.hoTen || "Đ").trim().split(/\s+/);
+            const lastInitial = (nameParts[nameParts.length - 1] || "Đ").charAt(0).toUpperCase();
+            const shortName = nameParts.length >= 2
+                ? `${nameParts[nameParts.length - 2]} ${nameParts[nameParts.length - 1]}`
+                : user.hoTen;
 
-            // Tính thống kê cá nhân
-            const myApprovedPosts = appState.posts.filter(p => p.maTacGia === latestUser.maNV && p.trangThai === "DaDuyet");
-            const totalLikesReceived = myApprovedPosts.reduce((sum, p) => sum + p.likes.length, 0);
+            document.getElementById("avatarInitial").textContent = lastInitial;
+            document.getElementById("headerShortName").textContent = shortName;
+            document.getElementById("profAvatarLetter").textContent = lastInitial;
+            document.getElementById("profFullName").textContent = user.hoTen;
+            document.getElementById("profDept").textContent = `${user.boPhan || "Nhà máy Nước Đồng Tâm"} • Mã NV: ${user.maNV}`;
 
-            document.getElementById("statPoints").textContent = latestUser.diem;
-            document.getElementById("statPosts").textContent = myApprovedPosts.length;
-            document.getElementById("statLikes").textContent = totalLikesReceived;
+            const roleMap = {
+                BiThu: "Bí thư Chi bộ",
+                PhoBiThu: "Phó Bí thư Chi bộ",
+                Admin: "Quản trị hệ thống",
+                ThanhVien: "Đảng viên / Người lao động"
+            };
+            document.getElementById("profRoleBadge").textContent = roleMap[user.quyenHan] || "Thành viên";
 
-            // Hiển thị danh sách bài đóng góp của cá nhân & trạng thái duyệt
-            if (mySubCard) {
-                mySubCard.classList.remove("hidden");
-                const myAllPosts = appState.posts.filter(p => p.maTacGia === latestUser.maNV);
-                document.getElementById("mySubmissionsCount").textContent = `${myAllPosts.length} bài`;
-                const mySubList = document.getElementById("mySubmissionsList");
-                if (myAllPosts.length === 0) {
-                    mySubList.innerHTML = `<p class="text-xs italic" style="color: var(--ux-text-muted);">Bạn chưa gửi bài đóng góp nào.</p>`;
-                } else {
-                    mySubList.innerHTML = myAllPosts.map(p => {
-                        let statusBadge = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold" style="background-color: var(--ux-accent-soft); color: var(--ux-accent);">Chờ duyệt</span>`;
-                        if (p.trangThai === "DaDuyet") {
-                            statusBadge = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold" style="background-color: var(--ux-success-soft); color: var(--ux-success);">Đã đăng</span>`;
-                        } else if (p.trangThai === "TuChoi") {
-                            statusBadge = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold" style="background-color: var(--ux-danger-soft); color: var(--ux-danger);">Chưa duyệt</span>`;
-                        }
-                        return `
-                            <div onclick="openDetailModal('${p.id}')" class="p-2.5 rounded-xl border flex items-center justify-between gap-2 cursor-pointer hover:opacity-85" style="background-color: var(--ux-surface-alt); border-color: var(--ux-border);">
-                                <div class="min-w-0 flex-1">
-                                    <div class="font-semibold text-xs truncate">${escapeHtml(p.tieuDe)}</div>
-                                    <div class="text-[10px] mt-0.5" style="color: var(--ux-text-muted);">${escapeHtml(p.ngayDang)}${p.nguoiDuyet ? ' • Duyệt bởi: ' + escapeHtml(p.nguoiDuyet) : ''}</div>
-                                </div>
-                                ${statusBadge}
-                            </div>
-                        `;
-                    }).join("");
-                }
-            }
+            const myPosts = appState.posts.filter(p => String(p.maTacGia).toUpperCase() === String(user.maNV).toUpperCase());
+            const totalReceivedLikes = myPosts.reduce((sum, p) => sum + (p.likes ? p.likes.length : 0), 0);
 
-            // Hiển thị quyền duyệt bài cho Bí thư, Phó Bí thư, Quản trị
-            if (canApprovePosts(latestUser)) {
-                bellWrap.classList.remove("hidden");
+            document.getElementById("statPoints").textContent = user.diemTichLuy || 0;
+            document.getElementById("statPosts").textContent = myPosts.length;
+            document.getElementById("statLikes").textContent = totalReceivedLikes;
+
+            const canApprove = ["BiThu", "PhoBiThu", "Admin"].includes(user.quyenHan);
+            if (canApprove) {
+                bellWrapper.classList.remove("hidden");
                 adminCard.classList.remove("hidden");
-                updatePendingNotifications();
             } else {
-                bellWrap.classList.add("hidden");
+                bellWrapper.classList.add("hidden");
                 adminCard.classList.add("hidden");
             }
-        }
 
-        // =========================================================================
-        // 6. CHUÔNG THÔNG BÁO (#074) & DUYỆT BÀI CHỐNG TRÙNG
-        // =========================================================================
-        function updatePendingNotifications() {
-            const pending = appState.posts.filter(p => p.trangThai === "ChoDuyet");
-            const badge = document.getElementById("notifBadge");
-            const pill = document.getElementById("adminPendingPill");
-            const countText = document.getElementById("notifCountText");
-            const list = document.getElementById("notifList");
-
-            if (pending.length > 0) {
-                badge.textContent = pending.length;
-                badge.classList.remove("hidden");
-            } else {
-                badge.classList.add("hidden");
-            }
-            pill.textContent = `${pending.length} bài`;
-            countText.textContent = `${pending.length} bài chờ`;
-
-            if (pending.length === 0) {
-                list.innerHTML = `<div class="p-4 text-center text-xs" style="color: var(--ux-text-muted);">Hiện không có bài viết nào đang chờ duyệt.</div>`;
-                return;
-            }
-
-            list.innerHTML = pending.map(p => `
-                <button onclick="openApprovalModal()" class="w-full p-3.5 text-left hover:opacity-85 transition flex items-start gap-2.5">
-                    <span class="w-2 h-2 rounded-full bg-red-600 mt-1.5 shrink-0"></span>
-                    <div class="min-w-0 flex-1">
-                        <div class="font-bold text-xs truncate">${escapeHtml(p.tieuDe)}</div>
-                        <div class="text-[11px] mt-0.5" style="color: var(--ux-text-muted);">Gửi bởi: ${escapeHtml(p.tacGia)} • ${escapeHtml(p.ngayDang)}</div>
-                    </div>
-                </button>
-            `).join("");
-        }
-
-        function toggleNotifDropdown(e) {
-            e.stopPropagation();
-            const dd = document.getElementById("notifDropdown");
-            const isOpen = dd.classList.toggle("is-open");
-            document.getElementById("notifBellBtn").setAttribute("aria-expanded", String(isOpen));
-        }
-
-        function openApprovalModal() {
-            document.getElementById("notifDropdown").classList.remove("is-open");
-            const container = document.getElementById("approvalListContainer");
-            const pending = appState.posts.filter(p => p.trangThai === "ChoDuyet");
-
-            if (pending.length === 0) {
-                container.innerHTML = `
-                    <div class="text-center py-8 space-y-2">
-                        <div class="text-2xl">✅</div>
-                        <p class="font-semibold text-sm">Tất cả bài đóng góp đều đã được xử lý!</p>
-                    </div>
-                `;
-            } else {
-                container.innerHTML = pending.map(p => `
-                    <div class="p-4 rounded-2xl border space-y-3" style="background-color: var(--ux-surface-alt); border-color: var(--ux-border);">
-                        <div class="flex items-center justify-between text-xs">
-                            <span class="font-bold" style="color: var(--ux-primary);">${p.loaiBai === 'GuongSang' ? '⭐ Gương sáng Đồng Tâm' : '📖 Lời Bác dạy'}</span>
-                            <span style="color: var(--ux-text-muted);">Tác giả: <b>${escapeHtml(p.tacGia)}</b> (${escapeHtml(p.ngayDang)})</span>
+            // Hiển thị danh sách bài đóng góp của bản thân
+            if (myPosts.length > 0) {
+                mySubCard.classList.remove("hidden");
+                document.getElementById("mySubmissionsCount").textContent = `${myPosts.length} bài`;
+                const statusBadge = (st, approver) => {
+                    if (st === "DaDuyet") return `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold" style="background-color: var(--ux-success-soft); color: var(--ux-success);">Đã duyệt${approver ? ` • ${escapeHtml(approver)}` : ""}</span>`;
+                    if (st === "TuChoi") return `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold" style="background-color: var(--ux-danger-soft); color: var(--ux-danger);">Cần xem lại</span>`;
+                    return `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold" style="background-color: var(--ux-accent-soft); color: var(--ux-accent);">Đang chờ duyệt</span>`;
+                };
+                document.getElementById("mySubmissionsList").innerHTML = myPosts.map(p => `
+                    <div onclick="openDetailModal('${p.id}')" class="p-3 rounded-xl border flex items-center justify-between gap-2 cursor-pointer" style="background-color: var(--ux-surface-alt); border-color: var(--ux-border);">
+                        <div class="min-w-0">
+                            <div class="text-xs font-bold truncate">${escapeHtml(p.tieuDe)}</div>
+                            <div class="text-[11px]" style="color: var(--ux-text-muted);">${escapeHtml(p.ngayDang || "")}</div>
                         </div>
-                        <div class="space-y-2">
-                            <input type="text" id="edit-title-${p.id}" value="${escapeHtml(p.tieuDe)}" class="w-full px-3 py-2 text-xs font-bold rounded-xl border" style="background-color: var(--ux-surface); border-color: var(--ux-border);">
-                            <textarea id="edit-content-${p.id}" rows="3" class="w-full px-3 py-2 text-xs rounded-xl border" style="background-color: var(--ux-surface); border-color: var(--ux-border);">${escapeHtml(p.noiDung)}</textarea>
-                            <textarea id="edit-lesson-${p.id}" rows="2" class="w-full px-3 py-2 text-xs rounded-xl border" style="background-color: var(--ux-surface); border-color: var(--ux-border);">${escapeHtml(p.lienHeThucTe)}</textarea>
-                        </div>
-                        <div class="flex justify-end gap-2">
-                            <button onclick="processPostApproval('${p.id}', 'reject')" class="px-3.5 py-2 rounded-xl text-xs font-semibold" style="background-color: var(--ux-danger-soft); color: var(--ux-danger);">Từ chối</button>
-                            <button onclick="processPostApproval('${p.id}', 'approve')" class="px-4 py-2 rounded-xl text-xs font-bold text-white" style="background-color: var(--ux-success);">Phê duyệt & Đăng</button>
-                        </div>
+                        ${statusBadge(p.trangThai, p.nguoiDuyet)}
                     </div>
                 `).join("");
+            } else {
+                mySubCard.classList.add("hidden");
             }
-            document.getElementById("approvalModal").classList.remove("hidden");
         }
 
-        function closeApprovalModal() {
-            document.getElementById("approvalModal").classList.add("hidden");
-        }
-
-        async function processPostApproval(postId, decision) {
-            if (!canApprovePosts(appState.currentUser)) return;
-            const post = appState.posts.find(p => p.id === postId);
-            if (!post) return;
-
-            if (post.trangThai !== "ChoDuyet") {
-                showToast(`Bài viết này vừa được đồng chí ${post.nguoiDuyet} xử lý trước đó!`);
-                openApprovalModal();
-                return;
-            }
-
-            const newTitle = document.getElementById(`edit-title-${postId}`).value.trim();
-            const newContent = document.getElementById(`edit-content-${postId}`).value.trim();
-            const newLesson = document.getElementById(`edit-lesson-${postId}`).value.trim();
-            const approverLabel = `${appState.currentUser.hoTen} (${normalizeRole(appState.currentUser.quyenHan)})`;
-
-            showToast("Đang gửi lệnh phê duyệt lên hệ thống...");
-
-            try {
-                // Gọi API approvePost có khóa chống duyệt trùng LockService trên Google Sheets
-                if (!postId.startsWith("BV0") && !postId.startsWith("GS0")) {
-                    const res = await callGasApi({
-                        action: "approvePost",
-                        postId: postId,
-                        decision: decision,
-                        approverName: approverLabel,
-                        editedTitle: newTitle || post.tieuDe,
-                        editedContent: newContent || post.noiDung,
-                        editedLesson: newLesson || post.lienHeThucTe
-                    });
-
-                    if (res && res.status === "conflict") {
-                        showToast(res.message);
-                        await syncDataFromGoogleSheets(true);
-                        openApprovalModal();
-                        return;
-                    }
-                    if (res && res.status === "error") {
-                        showToast(res.message);
-                        return;
-                    }
-                }
-            } catch (e) {
-                // Tiếp tục cập nhật cục bộ nếu đang ngoại tuyến
-            }
-
-            post.tieuDe = newTitle || post.tieuDe;
-            post.noiDung = newContent || post.noiDung;
-            post.lienHeThucTe = newLesson || post.lienHeThucTe;
-            post.trangThai = decision === "approve" ? "DaDuyet" : "TuChoi";
-            post.nguoiDuyet = approverLabel;
-
-            if (decision === "approve") {
-                const author = appState.users.find(u => u.maNV === post.maTacGia);
-                if (author) author.diem += 10;
-            }
-
-            saveStateToStorage();
-            renderAll();
-            openApprovalModal();
-            showToast(decision === "approve" ? "Đã phê duyệt và đăng bài lên bảng tin!" : "Đã từ chối bài viết.");
-        }
-
-        // =========================================================================
-        // 7. BÀI GHIM MỖI NGÀY & DANH SÁCH TRANG CHỦ / GƯƠNG SÁNG
-        // =========================================================================
-        function renderDailyHeroStory() {
-            const approvedStories = appState.posts.filter(p => p.loaiBai === "LoiBacDay" && p.trangThai === "DaDuyet");
-            if (approvedStories.length === 0) return;
-
-            const today = new Date();
-            const dateStr = `${String(today.getDate()).padStart(2, '0')}/${String(today.getMonth() + 1).padStart(2, '0')}/${today.getFullYear()}`;
+        function renderDailyHero() {
+            const now = new Date();
+            const dateStr = now.toLocaleDateString("vi-VN", { weekday: "short", day: "2-digit", month: "2-digit", year: "numeric" });
             document.getElementById("todayDateLabel").textContent = dateStr;
 
-            // Hạt giống theo ngày để cả 40 người đều thấy cùng 1 bài trong ngày
-            const daySeed = today.getFullYear() * 10000 + (today.getMonth() + 1) * 100 + today.getDate();
-            const dailyStory = approvedStories[daySeed % approvedStories.length];
-            currentDailyStoryId = dailyStory.id;
+            const approvedStories = appState.posts.filter(p => p.trangThai === "DaDuyet" && p.loaiBai === "LoiBacDay");
+            const pool = approvedStories.length > 0 ? approvedStories : appState.posts.filter(p => p.trangThai === "DaDuyet");
+            if (pool.length === 0) return;
 
-            const isLiked = appState.currentUser && dailyStory.likes.includes(appState.currentUser.maNV);
-            const hasReadToday = appState.currentUser && appState.dailyReadDate === `${appState.currentUser.maNV}_${dateStr}`;
+            const daySeed = now.getFullYear() * 10000 + (now.getMonth() + 1) * 100 + now.getDate();
+            const picked = pool[daySeed % pool.length];
+            currentDailyStoryId = picked.id;
+
+            const todayKey = `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`;
+            const checkedInToday = appState.currentUser && appState.settings.lastDailyCheckinDate === todayKey;
 
             document.getElementById("dailyHeroContent").innerHTML = `
-                <div class="flex items-start justify-between gap-2">
-                    <h2 onclick="openDetailModal('${dailyStory.id}')" class="font-bold text-lg sm:text-xl leading-snug cursor-pointer hover:opacity-80">
-                        ${escapeHtml(dailyStory.tieuDe)}
-                    </h2>
-                    ${hasReadToday ? `<span class="px-2.5 py-1 rounded-full text-[10px] font-bold shrink-0" style="background-color: var(--ux-success-soft); color: var(--ux-success);">✓ Đã đọc hôm nay</span>` : ''}
-                </div>
-                <blockquote class="p-3.5 rounded-xl border-l-4 font-serif italic text-xs sm:text-sm" style="background-color: var(--ux-surface-alt); border-color: var(--ux-accent);">
-                    ${escapeHtml(dailyStory.trichDan)}
-                </blockquote>
-                <p class="text-xs sm:text-sm line-clamp-2" style="color: var(--ux-text-muted);">
-                    ${escapeHtml(dailyStory.lienHeThucTe)}
-                </p>
-                <div class="pt-1 flex flex-wrap items-center justify-between gap-2">
-                    <div class="flex items-center gap-2">
-                        <button onclick="openDetailModal('${dailyStory.id}')" class="px-4 py-2 rounded-xl text-xs font-bold text-white shadow-sm" style="background-color: var(--ux-primary);">
-                            Đọc & Nghe chi tiết
-                        </button>
-                        <button onclick="toggleLikePost('${dailyStory.id}')" class="px-3 py-2 rounded-xl border text-xs font-semibold flex items-center gap-1" style="background-color: var(--ux-surface); border-color: var(--ux-border);">
-                            <span>${isLiked ? '❤️' : '🤍'}</span>
-                            <span>${dailyStory.likes.length}</span>
-                        </button>
-                    </div>
-                    <div class="flex items-center gap-1.5">
-                        <button onclick="openQrModal('${dailyStory.id}')" class="px-3 py-2 rounded-xl border text-xs font-semibold" style="background-color: var(--ux-surface); border-color: var(--ux-border);">Mã QR</button>
-                        <button onclick="copyPostForZalo('${dailyStory.id}')" class="px-3 py-2 rounded-xl border text-xs font-semibold" style="background-color: var(--ux-surface); border-color: var(--ux-border);">Gửi Zalo</button>
-                    </div>
+                <h2 class="font-bold text-base sm:text-lg leading-snug">${escapeHtml(picked.tieuDe)}</h2>
+                ${picked.trichDan ? `<p class="font-serif italic text-xs sm:text-sm p-3 rounded-xl border-l-4" style="background-color: color-mix(in srgb, var(--ux-surface-alt) 85%, transparent); border-color: var(--ux-primary);">${escapeHtml(picked.trichDan)}</p>` : ""}
+                <p class="text-xs sm:text-sm line-clamp-2" style="color: var(--ux-text-muted);">${escapeHtml(picked.lienHeThucTe || picked.noiDung)}</p>
+                <div class="pt-1 flex items-center justify-between gap-2 flex-wrap">
+                    <button onclick="openDailyStoryAndCheckin('${picked.id}')" class="px-4 py-2 rounded-xl text-xs font-bold text-white shadow-sm active:scale-95 transition" style="background-color: var(--ux-primary);">
+                        Đọc & Liên hệ ngay
+                    </button>
+                    ${checkedInToday
+                        ? `<span class="text-xs font-bold flex items-center gap-1" style="color: var(--ux-success);">✓ Đã điểm danh đọc bài hôm nay (+1đ)</span>`
+                        : `<span class="text-[11px]" style="color: var(--ux-text-muted);">Mở đọc để nhận +1 điểm thi đua/ngày</span>`
+                    }
                 </div>
             `;
+        }
+
+        function openDailyStoryAndCheckin(postId) {
+            if (appState.currentUser) {
+                const now = new Date();
+                const todayKey = `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`;
+                if (appState.settings.lastDailyCheckinDate !== todayKey) {
+                    appState.settings.lastDailyCheckinDate = todayKey;
+                    appState.currentUser.diemTichLuy = (Number(appState.currentUser.diemTichLuy) || 0) + 1;
+                    const u = appState.users.find(item => item.maNV === appState.currentUser.maNV);
+                    if (u) u.diemTichLuy = appState.currentUser.diemTichLuy;
+                    saveStateToStorage();
+                    renderAll();
+                    showToast("Điểm danh đọc bài hôm nay thành công! +1 điểm");
+                }
+            }
+            openDetailModal(postId);
         }
 
         function selectHomeTopic(topic) {
@@ -1754,317 +1367,569 @@
         }
 
         function renderHomeStories() {
-            const keyword = document.getElementById("homeSearchInput").value.toLowerCase().trim();
+            const q = (document.getElementById("homeSearchInput")?.value || "").trim().toLowerCase();
             const list = appState.posts.filter(p => {
-                if (p.loaiBai !== "LoiBacDay" || p.trangThai !== "DaDuyet") return false;
-                const matchTopic = currentHomeTopic === "Tất cả" || p.chuDe === currentHomeTopic;
-                const matchKeyword = !keyword ||
-                    p.tieuDe.toLowerCase().includes(keyword) ||
-                    p.trichDan.toLowerCase().includes(keyword) ||
-                    p.noiDung.toLowerCase().includes(keyword) ||
-                    p.lienHeThucTe.toLowerCase().includes(keyword);
-                return matchTopic && matchKeyword;
+                if (p.trangThai !== "DaDuyet" || p.loaiBai !== "LoiBacDay") return false;
+                if (currentHomeTopic !== "Tất cả" && p.chuDe !== currentHomeTopic) return false;
+                if (q) {
+                    const hay = `${p.tieuDe} ${p.trichDan} ${p.noiDung} ${p.lienHeThucTe}`.toLowerCase();
+                    if (!hay.includes(q)) return false;
+                }
+                return true;
             });
 
             const container = document.getElementById("homeStoriesList");
             if (list.length === 0) {
-                container.innerHTML = `<div class="ux-card rounded-2xl p-8 text-center text-xs" style="color: var(--ux-text-muted);">Không tìm thấy câu chuyện nào phù hợp với từ khóa.</div>`;
+                container.innerHTML = `<div class="ux-card rounded-2xl p-6 text-center text-xs" style="color: var(--ux-text-muted);">Không tìm thấy câu chuyện phù hợp với từ khóa hoặc chủ đề đã chọn.</div>`;
                 return;
             }
 
-            container.innerHTML = list.map(p => renderStoryCardHtml(p)).join("");
+            container.innerHTML = list.map(p => buildPostCardHtml(p)).join("");
         }
 
         function renderExamplesTab() {
-            const searchEl = document.getElementById("examplesSearchInput");
-            const kw = searchEl ? searchEl.value.toLowerCase().trim() : "";
+            const q = (document.getElementById("examplesSearchInput")?.value || "").trim().toLowerCase();
             const list = appState.posts.filter(p => {
-                if (p.loaiBai !== "GuongSang" || p.trangThai !== "DaDuyet") return false;
-                if (!kw) return true;
-                return p.tieuDe.toLowerCase().includes(kw) ||
-                       p.noiDung.toLowerCase().includes(kw) ||
-                       p.lienHeThucTe.toLowerCase().includes(kw) ||
-                       p.tacGia.toLowerCase().includes(kw);
+                if (p.trangThai !== "DaDuyet" || p.loaiBai !== "GuongSang") return false;
+                if (q) {
+                    const hay = `${p.tieuDe} ${p.noiDung} ${p.lienHeThucTe} ${p.tacGia}`.toLowerCase();
+                    if (!hay.includes(q)) return false;
+                }
+                return true;
             });
+
             const container = document.getElementById("examplesList");
             if (list.length === 0) {
-                container.innerHTML = `<div class="ux-card rounded-2xl p-8 text-center text-xs" style="color: var(--ux-text-muted);">Chưa có bài viết gương sáng nào phù hợp.</div>`;
+                container.innerHTML = `<div class="ux-card rounded-2xl p-6 text-center text-xs" style="color: var(--ux-text-muted);">Chưa có bài gương sáng phù hợp. Hãy bấm <b>+ Viết gương sáng</b> để chia sẻ việc làm tốt tại nhà máy.</div>`;
                 return;
             }
-            container.innerHTML = list.map(p => renderStoryCardHtml(p)).join("");
+            container.innerHTML = list.map(p => buildPostCardHtml(p)).join("");
         }
 
-        function renderStoryCardHtml(p) {
-            const isLiked = appState.currentUser && p.likes.includes(appState.currentUser.maNV);
+        function buildPostCardHtml(p) {
+            const isLiked = appState.currentUser && Array.isArray(p.likes) && p.likes.includes(String(appState.currentUser.maNV).toUpperCase());
+            const likeCount = Array.isArray(p.likes) ? p.likes.length : 0;
             const cmtCount = appState.comments.filter(c => c.maBaiViet === p.id).length;
 
             return `
-                <article class="ux-card rounded-2xl p-4 sm:p-5 space-y-3 shadow-sm">
-                    <div class="flex items-center justify-between gap-2 text-xs">
-                        <span class="px-2.5 py-1 rounded-lg font-semibold" style="background-color: var(--ux-primary-soft); color: var(--ux-primary);">
-                            ${escapeHtml(p.chuDe)}
-                        </span>
-                        <span style="color: var(--ux-text-muted);">${escapeHtml(p.tacGia)} • ${escapeHtml(p.ngayDang)}</span>
+                <article class="ux-card rounded-2xl p-4 sm:p-5 space-y-3">
+                    <div class="flex items-center justify-between gap-2 text-[11px]" style="color: var(--ux-text-muted);">
+                        <span class="px-2.5 py-0.5 rounded-full font-semibold" style="background-color: var(--ux-surface-alt); color: var(--ux-primary);">${escapeHtml(p.chuDe || (p.loaiBai === "GuongSang" ? "Gương sáng Đồng Tâm" : "Lời Bác dạy"))}</span>
+                        <span>${escapeHtml(p.tacGia || "")} • ${escapeHtml(p.ngayDang || "")}</span>
                     </div>
 
-                    <h3 onclick="openDetailModal('${p.id}')" class="font-bold text-base sm:text-lg leading-snug cursor-pointer hover:opacity-80">
-                        ${escapeHtml(p.tieuDe)}
-                    </h3>
+                    <h3 onclick="openDetailModal('${p.id}')" class="font-bold text-base leading-snug cursor-pointer hover:underline">${escapeHtml(p.tieuDe)}</h3>
 
-                    ${p.linkAnh ? `<img onclick="openDetailModal('${p.id}')" src="${p.linkAnh}" alt="Ảnh minh họa" class="w-full max-h-56 object-cover rounded-xl border cursor-pointer" style="border-color: var(--ux-border);">` : ''}
+                    ${p.linkAnh ? `<img onclick="openDetailModal('${p.id}')" src="${escapeHtml(p.linkAnh)}" alt="${escapeHtml(p.tieuDe)}" loading="lazy" onerror="this.style.display='none'" class="w-full max-h-56 object-cover rounded-xl border cursor-pointer" style="border-color: var(--ux-border);">` : ""}
 
-                    ${p.trichDan ? `
-                        <blockquote class="p-3 rounded-xl border-l-3 font-serif italic text-xs sm:text-sm" style="background-color: var(--ux-surface-alt); border-color: var(--ux-accent);">
-                            ${escapeHtml(p.trichDan)}
-                        </blockquote>
-                    ` : ''}
-
-                    <p class="ux-scalable-text line-clamp-3" style="color: var(--ux-text-muted);">
-                        ${escapeHtml(p.noiDung)}
-                    </p>
-
-                    <div class="p-3 rounded-xl border text-xs sm:text-sm" style="background-color: var(--ux-surface-alt); border-color: var(--ux-border);">
-                        <span class="font-bold" style="color: var(--ux-primary);">Liên hệ Đồng Tâm: </span>
-                        <span>${escapeHtml(p.lienHeThucTe)}</span>
-                    </div>
+                    <p onclick="openDetailModal('${p.id}')" class="ux-scalable-text line-clamp-3 cursor-pointer" style="color: var(--ux-text-muted);">${escapeHtml(p.noiDung)}</p>
 
                     <div class="pt-2 border-t flex items-center justify-between gap-2" style="border-color: var(--ux-border);">
                         <div class="flex items-center gap-2">
-                            <button onclick="toggleLikePost('${p.id}')" class="px-3 py-1.5 rounded-xl border text-xs font-bold flex items-center gap-1.5 transition active:scale-95" style="background-color: var(--ux-surface-alt); border-color: var(--ux-border);">
-                                <span>${isLiked ? '❤️' : '🤍'}</span>
-                                <span>${p.likes.length}</span>
+                            <button onclick="handleToggleLike('${p.id}')" class="px-3 py-1.5 rounded-xl border text-xs font-semibold flex items-center gap-1 active:scale-95 transition" style="background-color: ${isLiked ? "var(--ux-primary-soft)" : "var(--ux-surface-alt)"}; border-color: ${isLiked ? "var(--ux-primary)" : "var(--ux-border)"}; color: ${isLiked ? "var(--ux-primary)" : "var(--ux-text)"};">
+                                <span>${isLiked ? "❤️" : "🤍"}</span>
+                                <span>${likeCount}</span>
                             </button>
-                            <button onclick="openDetailModal('${p.id}')" class="px-3 py-1.5 rounded-xl border text-xs font-semibold flex items-center gap-1" style="background-color: var(--ux-surface-alt); border-color: var(--ux-border);">
-                                <span>💬 ${cmtCount} Cảm nhận</span>
+                            <button onclick="openDetailModal('${p.id}')" class="px-3 py-1.5 rounded-xl border text-xs font-semibold flex items-center gap-1" style="background-color: var(--ux-surface-alt); border-color: var(--ux-border); color: var(--ux-text-muted);">
+                                <span>💬</span>
+                                <span>${cmtCount}</span>
                             </button>
                         </div>
 
                         <div class="flex items-center gap-1.5">
-                            <button onclick="openDetailModal('${p.id}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold text-white" style="background-color: var(--ux-primary);">
-                                Trình chiếu
-                            </button>
-                            <button onclick="copyPostForZalo('${p.id}')" title="Chép gửi Zalo" class="px-2.5 py-1.5 rounded-xl border text-xs font-semibold" style="background-color: var(--ux-surface-alt); border-color: var(--ux-border);">
-                                Zalo
-                            </button>
+                            <button onclick="openQrModal('${p.id}')" class="px-2.5 py-1.5 rounded-xl border text-xs font-medium" style="border-color: var(--ux-border);">QR</button>
+                            <button onclick="openDetailModal('${p.id}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold text-white" style="background-color: var(--ux-primary);">Đọc chi tiết</button>
                         </div>
                     </div>
                 </article>
             `;
         }
 
+        function renderRankingTab() {
+            const approved = appState.posts.filter(p => p.trangThai === "DaDuyet");
+            const sortedByLikes = [...approved].sort((a, b) => (b.likes ? b.likes.length : 0) - (a.likes ? a.likes.length : 0)).slice(0, 5);
+
+            const medals = ["🥇", "🥈", "🥉", "4", "5"];
+            document.getElementById("topPostsRanking").innerHTML = sortedByLikes.map((p, idx) => `
+                <div onclick="openDetailModal('${p.id}')" class="p-3 rounded-xl border flex items-center justify-between gap-3 cursor-pointer" style="background-color: var(--ux-surface-alt); border-color: var(--ux-border);">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="text-base font-bold w-6 text-center shrink-0">${medals[idx]}</span>
+                        <div class="min-w-0">
+                            <div class="text-xs font-bold truncate">${escapeHtml(p.tieuDe)}</div>
+                            <div class="text-[11px]" style="color: var(--ux-text-muted);">${escapeHtml(p.tacGia)}</div>
+                        </div>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-full text-xs font-bold shrink-0" style="background-color: var(--ux-primary-soft); color: var(--ux-primary);">❤️ ${p.likes ? p.likes.length : 0}</span>
+                </div>
+            `).join("");
+
+            const sortedUsers = [...appState.users]
+                .filter(u => u.trangThai === "HoatDong")
+                .sort((a, b) => (Number(b.diemTichLuy) || 0) - (Number(a.diemTichLuy) || 0));
+
+            document.getElementById("userPointsRanking").innerHTML = sortedUsers.map((u, idx) => `
+                <div class="py-2.5 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <span class="w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center shrink-0" style="background-color: ${idx < 3 ? "var(--ux-accent-soft)" : "var(--ux-surface-alt)"}; color: ${idx < 3 ? "var(--ux-accent)" : "var(--ux-text-muted)"};">${idx + 1}</span>
+                        <div class="min-w-0">
+                            <div class="text-xs sm:text-sm font-semibold truncate">${escapeHtml(u.hoTen)}</div>
+                            <div class="text-[11px]" style="color: var(--ux-text-muted);">${escapeHtml(u.boPhan || "")}</div>
+                        </div>
+                    </div>
+                    <span class="text-xs sm:text-sm font-extrabold shrink-0" style="color: var(--ux-primary);">${Number(u.diemTichLuy) || 0} điểm</span>
+                </div>
+            `).join("");
+        }
+
         // =========================================================================
-        // 8. THẢ TIM CHỐNG BẤM ẢO & BẢNG XẾP HẠNG THI ĐUA
+        // 6. CHUÔNG THÔNG BÁO (#074) & PHÊ DUYỆT BÀI CHỐNG TRÙNG
         // =========================================================================
-        async function toggleLikePost(postId) {
+        function renderNotifications() {
+            const pending = appState.posts.filter(p => p.trangThai === "ChoDuyet");
+            const badge = document.getElementById("notifBadge");
+            const countText = document.getElementById("notifCountText");
+            const pill = document.getElementById("adminPendingPill");
+            const listEl = document.getElementById("notifList");
+
+            if (countText) countText.textContent = `${pending.length} bài`;
+            if (pill) pill.textContent = String(pending.length);
+
+            if (badge) {
+                if (pending.length > 0) {
+                    badge.textContent = String(pending.length);
+                    badge.classList.remove("hidden");
+                } else {
+                    badge.classList.add("hidden");
+                }
+            }
+
+            if (listEl) {
+                if (pending.length === 0) {
+                    listEl.innerHTML = `<div class="p-4 text-center text-xs" style="color: var(--ux-text-muted);">Hiện không có bài viết nào đang chờ duyệt.</div>`;
+                } else {
+                    listEl.innerHTML = pending.map(p => `
+                        <div onclick="closeNotifDropdown(); openApprovalModal();" class="p-3 hover:opacity-80 cursor-pointer space-y-1">
+                            <div class="text-xs font-bold line-clamp-1">${escapeHtml(p.tieuDe)}</div>
+                            <div class="text-[11px]" style="color: var(--ux-text-muted);">Gửi bởi: ${escapeHtml(p.tacGia)} • ${escapeHtml(p.ngayDang || "")}</div>
+                        </div>
+                    `).join("");
+                }
+            }
+        }
+
+        function toggleNotifDropdown(e) {
+            if (e) e.stopPropagation();
+            const dd = document.getElementById("notifDropdown");
+            const btn = document.getElementById("notifBellBtn");
+            const isOpen = dd.classList.toggle("is-open");
+            if (btn) btn.setAttribute("aria-expanded", String(isOpen));
+        }
+
+        function closeNotifDropdown() {
+            const dd = document.getElementById("notifDropdown");
+            if (dd) dd.classList.remove("is-open");
+            const btn = document.getElementById("notifBellBtn");
+            if (btn) btn.setAttribute("aria-expanded", "false");
+        }
+
+        function openApprovalModal() {
+            closeNotifDropdown();
+            const pending = appState.posts.filter(p => p.trangThai === "ChoDuyet");
+            const container = document.getElementById("approvalListContainer");
+
+            if (pending.length === 0) {
+                container.innerHTML = `<div class="text-center py-8 text-xs" style="color: var(--ux-text-muted);">Tất cả bài đóng góp đã được xử lý xong!</div>`;
+            } else {
+                container.innerHTML = pending.map(p => `
+                    <div id="approveCard-${p.id}" class="p-4 rounded-2xl border space-y-3" style="background-color: var(--ux-surface-alt); border-color: var(--ux-border);">
+                        <div class="flex items-center justify-between text-[11px]" style="color: var(--ux-text-muted);">
+                            <span class="font-bold" style="color: var(--ux-primary);">${p.loaiBai === "GuongSang" ? "Gương sáng Đồng Tâm" : "Câu chuyện về Bác"}</span>
+                            <span>Tác giả: <b>${escapeHtml(p.tacGia)}</b> • ${escapeHtml(p.ngayDang || "")}</span>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold mb-1">Tiêu đề (có thể chỉnh sửa trước khi duyệt)</label>
+                            <input id="editTitle-${p.id}" type="text" value="${escapeHtml(p.tieuDe)}" class="w-full px-3 py-2 text-xs font-bold rounded-xl border" style="background-color: var(--ux-surface); border-color: var(--ux-border);">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold mb-1">Nội dung</label>
+                            <textarea id="editContent-${p.id}" rows="3" class="w-full px-3 py-2 text-xs rounded-xl border" style="background-color: var(--ux-surface); border-color: var(--ux-border);">${escapeHtml(p.noiDung)}</textarea>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold mb-1">Liên hệ thực tế tại nhà máy</label>
+                            <textarea id="editLesson-${p.id}" rows="2" class="w-full px-3 py-2 text-xs rounded-xl border" style="background-color: var(--ux-surface); border-color: var(--ux-border);">${escapeHtml(p.lienHeThucTe || "")}</textarea>
+                        </div>
+                        <div class="flex items-center justify-end gap-2 pt-1">
+                            <button onclick="decidePost('${p.id}', 'reject')" class="px-3.5 py-2 rounded-xl border text-xs font-semibold" style="border-color: var(--ux-danger); color: var(--ux-danger);">Từ chối</button>
+                            <button id="btnApprove-${p.id}" onclick="decidePost('${p.id}', 'approve')" class="px-4 py-2 rounded-xl text-xs font-bold text-white shadow-sm" style="background-color: var(--ux-success);">Phê duyệt & Đăng (+10đ)</button>
+                        </div>
+                    </div>
+                `).join("");
+            }
+
+            document.getElementById("approvalModal").classList.remove("hidden");
+        }
+
+        function closeApprovalModal() {
+            document.getElementById("approvalModal").classList.add("hidden");
+        }
+
+        async function decidePost(postId, decision) {
             if (!appState.currentUser) {
-                showToast("Vui lòng đăng nhập để thả tim bài viết!");
-                openLoginModal();
+                showToast("Vui lòng đăng nhập tài khoản duyệt bài!");
                 return;
             }
+            const approveBtn = document.getElementById(`btnApprove-${postId}`);
+            if (approveBtn) approveBtn.disabled = true;
+
+            const editedTitle = document.getElementById(`editTitle-${postId}`)?.value.trim();
+            const editedContent = document.getElementById(`editContent-${postId}`)?.value.trim();
+            const editedLesson = document.getElementById(`editLesson-${postId}`)?.value.trim();
+            const approverName = appState.currentUser.hoTen;
+
+            try {
+                const res = await callGasApi({
+                    action: "approvePost",
+                    postId,
+                    decision,
+                    approverName,
+                    editedTitle,
+                    editedContent,
+                    editedLesson
+                });
+                if (res && res.status === "conflict") {
+                    showToast(res.message);
+                    await syncDataFromGoogleSheets(true);
+                    openApprovalModal();
+                    return;
+                }
+                if (res && res.status === "error") {
+                    showToast(res.message);
+                    if (approveBtn) approveBtn.disabled = false;
+                    return;
+                }
+            } catch (err) {
+                // Cập nhật cục bộ nếu offline
+            }
+
             const post = appState.posts.find(p => p.id === postId);
-            if (!post) return;
+            if (post) {
+                if (post.trangThai !== "ChoDuyet") {
+                    showToast(`Bài viết này đã được ${post.nguoiDuyet || "đồng chí khác"} xử lý trước đó!`);
+                } else {
+                    if (editedTitle) post.tieuDe = editedTitle;
+                    if (editedContent) post.noiDung = editedContent;
+                    if (editedLesson !== undefined) post.lienHeThucTe = editedLesson;
+                    post.trangThai = decision === "approve" ? "DaDuyet" : "TuChoi";
+                    post.nguoiDuyet = approverName;
 
-            const myId = appState.currentUser.maNV;
-            const author = appState.users.find(u => u.maNV === post.maTacGia);
-
-            if (post.likes.includes(myId)) {
-                post.likes = post.likes.filter(id => id !== myId);
-                if (author) author.diem = Math.max(0, author.diem - 2);
-            } else {
-                post.likes.push(myId);
-                if (author) author.diem += 2;
-                showToast("Đã thả tim! (+2 điểm thi đua cho tác giả)");
+                    if (decision === "approve") {
+                        const author = appState.users.find(u => u.maNV.toUpperCase() === String(post.maTacGia).toUpperCase());
+                        if (author) author.diemTichLuy = (Number(author.diemTichLuy) || 0) + 10;
+                    }
+                }
             }
 
             saveStateToStorage();
             renderAll();
-            if (currentDetailId === postId) {
-                updateDetailLikeUI(post);
+            openApprovalModal();
+            showToast(decision === "approve" ? "Đã phê duyệt bài viết!" : "Đã cập nhật trạng thái bài viết.");
+        }
+
+        // =========================================================================
+        // 7. ĐĂNG NHẬP THÔNG MINH (#244)
+        // =========================================================================
+        function openLoginModal() {
+            resetLoginValidation();
+            document.getElementById("loginIdInput").value = "";
+            document.getElementById("loginPinInput").value = "";
+            document.getElementById("loginModal").classList.remove("hidden");
+            setTimeout(() => document.getElementById("loginIdInput").focus(), 100);
+        }
+
+        function closeLoginModal() {
+            document.getElementById("loginModal").classList.add("hidden");
+        }
+
+        function togglePinVisibility() {
+            const inp = document.getElementById("loginPinInput");
+            inp.type = inp.type === "password" ? "text" : "password";
+        }
+
+        function resetLoginValidation() {
+            document.getElementById("loginErrorSummary").classList.remove("is-open");
+            document.getElementById("loginIdErrorBox").classList.remove("is-open");
+            document.getElementById("loginPinErrorBox").classList.remove("is-open");
+            document.getElementById("loginIdCheck").classList.add("hidden");
+            document.getElementById("loginPinCheck").classList.add("hidden");
+            document.getElementById("loginIdInput").style.borderColor = "var(--ux-border)";
+            document.getElementById("loginPinInput").style.borderColor = "var(--ux-border)";
+        }
+
+        function validateLoginField(field) {
+            if (field === "id") {
+                const inp = document.getElementById("loginIdInput");
+                const val = inp.value.trim();
+                const errBox = document.getElementById("loginIdErrorBox");
+                const errMsg = document.getElementById("loginIdErrorMsg");
+                const check = document.getElementById("loginIdCheck");
+                if (!val) {
+                    errMsg.textContent = "Vui lòng nhập Mã nhân viên hoặc Số điện thoại.";
+                    errBox.classList.add("is-open");
+                    check.classList.add("hidden");
+                    inp.style.borderColor = "var(--ux-danger)";
+                    return false;
+                }
+                errBox.classList.remove("is-open");
+                check.classList.remove("hidden");
+                inp.style.borderColor = "var(--ux-success)";
+                return true;
+            }
+            if (field === "pin") {
+                const inp = document.getElementById("loginPinInput");
+                const val = inp.value.trim();
+                const errBox = document.getElementById("loginPinErrorBox");
+                const errMsg = document.getElementById("loginPinErrorMsg");
+                const check = document.getElementById("loginPinCheck");
+                if (!/^\d{4}$/.test(val)) {
+                    errMsg.textContent = "Mã PIN gồm đúng 4 chữ số.";
+                    errBox.classList.add("is-open");
+                    check.classList.add("hidden");
+                    inp.style.borderColor = "var(--ux-danger)";
+                    return false;
+                }
+                errBox.classList.remove("is-open");
+                check.classList.remove("hidden");
+                inp.style.borderColor = "var(--ux-success)";
+                return true;
+            }
+            return true;
+        }
+
+        function focusLoginField(inputId) {
+            const el = document.getElementById(inputId);
+            if (el) {
+                el.scrollIntoView({ behavior: "smooth", block: "center" });
+                el.focus();
+            }
+        }
+
+        async function handleLoginSubmit(e) {
+            e.preventDefault();
+            const idInp = document.getElementById("loginIdInput");
+            const pinInp = document.getElementById("loginPinInput");
+            const okId = validateLoginField("id");
+            const okPin = validateLoginField("pin");
+
+            const errors = [];
+            if (!okId) errors.push({ label: "Mã nhân viên / Số điện thoại", target: "loginIdInput", el: idInp });
+            if (!okPin) errors.push({ label: "Mã PIN 4 số", target: "loginPinInput", el: pinInp });
+
+            const summary = document.getElementById("loginErrorSummary");
+            const summaryTitle = document.getElementById("loginErrorSummaryTitle");
+            const errorLinks = document.getElementById("loginErrorLinks");
+
+            if (errors.length > 0) {
+                summaryTitle.textContent = `Có ${errors.length} trường cần kiểm tra lại:`;
+                errorLinks.innerHTML = errors.map(item => `<li><button type="button" onclick="focusLoginField('${item.target}')" class="underline font-semibold">${item.label}</button></li>`).join("");
+                summary.classList.add("is-open");
+                errors.forEach(item => {
+                    item.el.classList.remove("u244-shake");
+                    void item.el.offsetWidth;
+                    item.el.classList.add("u244-shake");
+                });
+                focusLoginField(errors[0].target);
+                return;
             }
 
-            // Đồng bộ lượt thả tim lên Google Sheets
+            summary.classList.remove("is-open");
+            const btn = document.getElementById("loginSubmitBtn");
+            const originalText = btn.textContent;
+            btn.textContent = "Đang xác thực...";
+            btn.disabled = true;
+
+            const maNV = idInp.value.trim().toUpperCase();
+            const maPIN = pinInp.value.trim();
+
             try {
-                const res = await callGasApi({ action: "toggleLike", postId: postId, maNV: myId });
-                if (res && res.status === "success" && Array.isArray(res.likes)) {
-                    post.likes = res.likes;
-                    saveStateToStorage();
-                    renderAll();
-                    if (currentDetailId === postId) updateDetailLikeUI(post);
+                const res = await callGasApi({ action: "login", maNV, maPIN });
+                if (res && res.status === "success" && res.user) {
+                    appState.currentUser = { ...res.user, maPIN };
+                    completeLoginSuccess(btn);
+                    return;
+                } else if (res && res.status === "error") {
+                    showLoginServerError(res.message, btn, originalText);
+                    return;
                 }
-            } catch (e) {}
+            } catch (err) {
+                // Dự phòng kiểm tra danh sách tài khoản cục bộ nếu ngoại tuyến
+            }
+
+            const localUser = appState.users.find(u => String(u.maNV).trim().toUpperCase() === maNV && String(u.trangThai) === "HoatDong");
+            if (localUser && String(localUser.maPIN).trim() === maPIN) {
+                appState.currentUser = { ...localUser };
+                completeLoginSuccess(btn);
+            } else {
+                showLoginServerError("Mã nhân viên hoặc Mã PIN chưa chính xác!", btn, originalText);
+            }
         }
 
-        function renderRankingTab() {
-            const approvedPosts = appState.posts.filter(p => p.trangThai === "DaDuyet");
-            const topPosts = [...approvedPosts].sort((a, b) => b.likes.length - a.likes.length).slice(0, 3);
-            const medals = ["🥇", "🥈", "🥉"];
+        function showLoginServerError(msg, btn, originalText) {
+            btn.textContent = originalText;
+            btn.disabled = false;
+            const summary = document.getElementById("loginErrorSummary");
+            document.getElementById("loginErrorSummaryTitle").textContent = msg;
+            document.getElementById("loginErrorLinks").innerHTML = "";
+            summary.classList.add("is-open");
+            const pinInp = document.getElementById("loginPinInput");
+            pinInp.classList.remove("u244-shake");
+            void pinInp.offsetWidth;
+            pinInp.classList.add("u244-shake");
+        }
 
-            document.getElementById("topPostsRanking").innerHTML = topPosts.map((p, idx) => `
-                <div onclick="openDetailModal('${p.id}')" class="p-3 rounded-xl border flex items-center justify-between gap-3 cursor-pointer hover:opacity-85 transition" style="background-color: var(--ux-surface-alt); border-color: var(--ux-border);">
-                    <div class="flex items-center gap-3 min-w-0">
-                        <span class="text-xl shrink-0">${medals[idx] || '🏅'}</span>
-                        <div class="min-w-0">
-                            <div class="font-bold text-xs sm:text-sm truncate">${escapeHtml(p.tieuDe)}</div>
-                            <div class="text-[11px]" style="color: var(--ux-text-muted);">Tác giả: ${escapeHtml(p.tacGia)}</div>
-                        </div>
-                    </div>
-                    <span class="px-2.5 py-1 rounded-full text-xs font-bold shrink-0" style="background-color: var(--ux-primary-soft); color: var(--ux-primary);">
-                        ❤️ ${p.likes.length}
-                    </span>
-                </div>
-            `).join("");
+        function completeLoginSuccess(btn) {
+            btn.textContent = "Đăng nhập thành công!";
+            btn.style.backgroundColor = "var(--ux-success)";
+            saveStateToStorage();
+            renderAll();
+            syncDataFromGoogleSheets(true);
+            setTimeout(() => {
+                btn.textContent = "Đăng nhập";
+                btn.style.backgroundColor = "var(--ux-primary)";
+                btn.disabled = false;
+                closeLoginModal();
+                showToast(`Xin chào ${appState.currentUser.hoTen}!`);
+            }, 600);
+        }
 
-            const period = document.getElementById("rankingPeriodSelect").value;
-            const multiplier = period === "year" ? 2 : 1;
-            const sortedUsers = [...appState.users].sort((a, b) => (b.diem * multiplier) - (a.diem * multiplier));
-
-            document.getElementById("userPointsRanking").innerHTML = sortedUsers.map((u, idx) => `
-                <div class="py-3 flex items-center justify-between gap-3">
-                    <div class="flex items-center gap-3 min-w-0">
-                        <span class="w-6 text-center font-extrabold text-xs" style="color: ${idx < 3 ? 'var(--ux-primary)' : 'var(--ux-text-muted)'};">#${idx + 1}</span>
-                        <div class="min-w-0">
-                            <div class="font-bold text-xs sm:text-sm truncate">${escapeHtml(u.hoTen)}</div>
-                            <div class="text-[11px]" style="color: var(--ux-text-muted);">${escapeHtml(u.boPhan)}</div>
-                        </div>
-                    </div>
-                    <span class="font-extrabold text-xs sm:text-sm shrink-0" style="color: var(--ux-accent);">
-                        ${u.diem * multiplier} điểm
-                    </span>
-                </div>
-            `).join("");
+        function logoutUser() {
+            stopSpeech();
+            appState.currentUser = null;
+            saveStateToStorage();
+            renderAll();
+            showToast("Đã đăng xuất tài khoản.");
         }
 
         // =========================================================================
-        // 9. XEM CHI TIẾT, ĐỌC GIỌNG NÓI TIẾNG VIỆT, VUỐT NGANG & CẢM NHẬN
+        // 8. XEM CHI TIẾT, LẬT TRANG, ĐỌC TIẾNG VIỆT & CẢM NHẬN CÁ NHÂN
         // =========================================================================
         function openDetailModal(postId) {
+            stopSpeech();
             const post = appState.posts.find(p => p.id === postId);
             if (!post) return;
-            currentDetailId = postId;
+            currentDetailId = post.id;
 
-            document.getElementById("detCategory").textContent = post.chuDe;
-            document.getElementById("detMeta").textContent = `${post.tacGia} • ${post.ngayDang}`;
+            document.getElementById("detCategory").textContent = post.chuDe || (post.loaiBai === "GuongSang" ? "Gương sáng Đồng Tâm" : "Lời Bác dạy");
+            document.getElementById("detMeta").textContent = `${post.tacGia || ""} • ${post.ngayDang || ""}`;
             document.getElementById("detTitle").textContent = post.tieuDe;
+            document.getElementById("detSummary").textContent = post.noiDung;
 
             const imgEl = document.getElementById("detImage");
             if (post.linkAnh) {
                 imgEl.src = post.linkAnh;
                 imgEl.classList.remove("hidden");
             } else {
+                imgEl.src = "";
                 imgEl.classList.add("hidden");
             }
 
-            const qBox = document.getElementById("detQuoteBox");
+            const quoteBox = document.getElementById("detQuoteBox");
             if (post.trichDan) {
                 document.getElementById("detQuote").textContent = post.trichDan;
-                qBox.classList.remove("hidden");
+                quoteBox.classList.remove("hidden");
             } else {
-                qBox.classList.add("hidden");
+                quoteBox.classList.add("hidden");
             }
 
-            document.getElementById("detSummary").textContent = post.noiDung;
-            document.getElementById("detLesson").textContent = post.lienHeThucTe;
+            const lessonBox = document.getElementById("detLessonBox");
+            if (post.lienHeThucTe) {
+                document.getElementById("detLesson").textContent = post.lienHeThucTe;
+                lessonBox.classList.remove("hidden");
+            } else {
+                lessonBox.classList.add("hidden");
+            }
 
-            updateDetailLikeUI(post);
-            renderDetailComments(postId);
+            updateDetailLikeButton(post);
+            renderDetailComments(post.id);
 
             document.getElementById("detailModal").classList.remove("hidden");
-            document.body.style.overflow = "hidden";
+            document.getElementById("detailScrollArea").scrollTop = 0;
 
-            // Điểm danh đọc bài mỗi ngày (+1 điểm/ngày khi mở bài ghim trong ngày)
-            if (appState.currentUser && postId === currentDailyStoryId) {
-                const today = new Date();
-                const dateStr = `${String(today.getDate()).padStart(2, '0')}/${String(today.getMonth() + 1).padStart(2, '0')}/${today.getFullYear()}`;
-                const readKey = `${appState.currentUser.maNV}_${dateStr}`;
-                if (appState.dailyReadDate !== readKey) {
-                    appState.dailyReadDate = readKey;
-                    const me = appState.users.find(u => u.maNV === appState.currentUser.maNV);
-                    if (me) me.diem += 1;
-                    saveStateToStorage();
-                    renderAll();
-                    showToast("Điểm danh đọc Lời Bác dạy hôm nay (+1 điểm thi đua)!");
-                }
-            }
-
-            stopSpeech();
             if (appState.settings.autoSpeech) {
-                toggleSpeech();
+                setTimeout(() => toggleSpeech(), 250);
             }
         }
 
         function closeDetailModal() {
             stopSpeech();
             document.getElementById("detailModal").classList.add("hidden");
-            document.body.style.overflow = "";
         }
 
-        function updateDetailLikeUI(post) {
-            const isLiked = appState.currentUser && post.likes.includes(appState.currentUser.maNV);
+        function navigateStory(step) {
+            const visibleList = appState.posts.filter(p => p.trangThai === "DaDuyet");
+            if (visibleList.length === 0) return;
+            const idx = visibleList.findIndex(p => p.id === currentDetailId);
+            const nextIdx = (idx + step + visibleList.length) % visibleList.length;
+            openDetailModal(visibleList[nextIdx].id);
+        }
+
+        function updateDetailLikeButton(post) {
+            const isLiked = appState.currentUser && Array.isArray(post.likes) && post.likes.includes(String(appState.currentUser.maNV).toUpperCase());
+            const count = Array.isArray(post.likes) ? post.likes.length : 0;
             document.getElementById("detLikeIcon").textContent = isLiked ? "❤️" : "🤍";
-            document.getElementById("detLikeCount").textContent = `${post.likes.length} Thích`;
+            document.getElementById("detLikeCount").textContent = `${count} Thích`;
         }
 
         function handleLikeCurrent() {
-            if (currentDetailId) toggleLikePost(currentDetailId);
+            if (!currentDetailId) return;
+            handleToggleLike(currentDetailId);
+            const updated = appState.posts.find(p => p.id === currentDetailId);
+            if (updated) updateDetailLikeButton(updated);
         }
 
-        function navigateStory(dir) {
-            const approved = appState.posts.filter(p => p.trangThai === "DaDuyet");
-            if (approved.length === 0) return;
-            const idx = approved.findIndex(p => p.id === currentDetailId);
-            const nextIdx = (idx + dir + approved.length) % approved.length;
-            openDetailModal(approved[nextIdx].id);
-        }
-
-        function cycleSpeechRate() {
-            const rates = [0.85, 1.0, 1.2];
-            const current = appState.settings.speechRate || 1.0;
-            const next = rates[(rates.indexOf(current) + 1) % rates.length];
-            appState.settings.speechRate = next;
-            document.getElementById("speechRateBtn").textContent = `${next.toFixed(1)}x`;
-            saveStateToStorage();
-            showToast(`Tốc độ đọc giọng nói: ${next.toFixed(1)}x`);
-            if (isSpeaking) {
-                stopSpeech();
-                toggleSpeech();
-            }
-        }
-
-        // Đọc thành tiếng bằng Web Speech API (0 KB dung lượng)
-        function toggleSpeech() {
-            if (!('speechSynthesis' in window)) {
-                showToast("Trình duyệt trên máy này chưa hỗ trợ đọc giọng nói.");
+        async function handleToggleLike(postId) {
+            if (!appState.currentUser) {
+                showToast("Vui lòng đăng nhập để thả tim!");
+                openLoginModal();
                 return;
             }
-            if (isSpeaking) {
-                stopSpeech();
-                return;
-            }
-            const post = appState.posts.find(p => p.id === currentDetailId);
+            const userCode = String(appState.currentUser.maNV).trim().toUpperCase();
+            const post = appState.posts.find(p => p.id === postId);
             if (!post) return;
 
-            const textToRead = `${post.tieuDe}. ${post.trichDan}. ${post.noiDung}. Liên hệ thực tế tại Nhà máy Nước Đồng Tâm: ${post.lienHeThucTe}`;
-            const utterance = new SpeechSynthesisUtterance(textToRead);
-            utterance.lang = "vi-VN";
-            utterance.rate = appState.settings.speechRate || 1.0;
+            if (!Array.isArray(post.likes)) post.likes = [];
+            const alreadyLiked = post.likes.includes(userCode);
+            if (alreadyLiked) {
+                post.likes = post.likes.filter(id => id !== userCode);
+            } else {
+                post.likes.push(userCode);
+            }
 
-            utterance.onend = () => {
-                isSpeaking = false;
-                document.getElementById("speechBtn").innerHTML = "<span>🔊 Nghe đọc</span>";
-            };
+            saveStateToStorage();
+            renderAll();
 
-            window.speechSynthesis.speak(utterance);
-            isSpeaking = true;
-            document.getElementById("speechBtn").innerHTML = "<span>⏸ Dừng đọc</span>";
+            try {
+                await callGasApi({ action: "toggleLike", postId, maNV: userCode });
+            } catch (e) {
+                // Đã cập nhật lạc quan trên máy
+            }
         }
 
-        function stopSpeech() {
-            if ('speechSynthesis' in window) {
-                window.speechSynthesis.cancel();
+        function renderDetailComments(postId) {
+            const list = appState.comments.filter(c => c.maBaiViet === postId);
+            const container = document.getElementById("detCommentsList");
+            if (list.length === 0) {
+                container.innerHTML = `<p class="text-xs" style="color: var(--ux-text-muted);">Chưa có cảm nhận nào. Hãy chia sẻ suy nghĩ hoặc việc làm nhỏ của bạn.</p>`;
+                return;
             }
-            isSpeaking = false;
-            const btn = document.getElementById("speechBtn");
-            if (btn) btn.innerHTML = "<span>🔊 Nghe đọc</span>";
+            container.innerHTML = list.map(c => `
+                <div class="p-3 rounded-xl border text-xs space-y-1" style="background-color: var(--ux-surface-alt); border-color: var(--ux-border);">
+                    <div class="flex items-center justify-between font-semibold">
+                        <span>${escapeHtml(c.hoTen)} <span class="font-normal" style="color: var(--ux-text-muted);">(${escapeHtml(c.boPhan || "")})</span></span>
+                        <span class="text-[11px]" style="color: var(--ux-text-muted);">${escapeHtml(c.thoiGian || "")}</span>
+                    </div>
+                    <p>${escapeHtml(c.noiDung)}</p>
+                </div>
+            `).join("");
         }
 
         async function submitComment(e) {
@@ -2074,68 +1939,107 @@
                 openLoginModal();
                 return;
             }
-            const input = document.getElementById("commentInput");
-            const val = input.value.trim();
-            if (!val) return;
+            const inp = document.getElementById("commentInput");
+            const text = inp.value.trim();
+            if (!text || !currentDetailId) return;
 
+            const nowStr = new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
             const newCmt = {
-                id: "C" + Date.now(),
+                id: "CMT" + Date.now(),
                 maBaiViet: currentDetailId,
                 hoTen: appState.currentUser.hoTen,
-                boPhan: appState.currentUser.boPhan,
-                noiDung: val,
-                thoiGian: "Vừa xong"
+                boPhan: appState.currentUser.boPhan || "",
+                noiDung: text,
+                thoiGian: nowStr
             };
 
-            appState.comments.unshift(newCmt);
-            input.value = "";
+            appState.comments.push(newCmt);
+            inp.value = "";
             saveStateToStorage();
             renderDetailComments(currentDetailId);
-            renderHomeStories();
-            renderExamplesTab();
-            showToast("Đã gửi cảm nhận cá nhân!");
+            renderAll();
+            showToast("Đã ghi nhận cảm nhận của bạn!");
 
             try {
                 await callGasApi({
                     action: "addComment",
                     postId: currentDetailId,
-                    hoTen: appState.currentUser.hoTen,
-                    boPhan: appState.currentUser.boPhan,
-                    noiDung: val
+                    hoTen: newCmt.hoTen,
+                    boPhan: newCmt.boPhan,
+                    noiDung: text
                 });
-            } catch (err) {}
+            } catch (err) {
+                // Đã lưu cục bộ
+            }
         }
 
-        // Bình luận / Cảm nhận cá nhân
-        function renderDetailComments(postId) {
-            const list = appState.comments.filter(c => c.maBaiViet === postId);
-            const container = document.getElementById("detCommentsList");
-            if (list.length === 0) {
-                container.innerHTML = `<p class="text-xs italic" style="color: var(--ux-text-muted);">Chưa có cảm nhận nào. Hãy là người đầu tiên chia sẻ suy nghĩ của mình!</p>`;
+        // Đọc thành tiếng tiếng Việt (Web Speech API)
+        function toggleSpeech() {
+            if (!("speechSynthesis" in window)) {
+                showToast("Trình duyệt thiết bị không hỗ trợ đọc giọng nói.");
                 return;
             }
-            container.innerHTML = list.map(c => `
-                <div class="p-3 rounded-xl border text-xs space-y-1" style="background-color: var(--ux-surface-alt); border-color: var(--ux-border);">
-                    <div class="flex items-center justify-between font-bold">
-                        <span>${escapeHtml(c.hoTen)} <span class="font-normal" style="color: var(--ux-text-muted);">(${escapeHtml(c.boPhan)})</span></span>
-                        <span class="font-normal text-[11px]" style="color: var(--ux-text-muted);">${escapeHtml(c.thoiGian)}</span>
-                    </div>
-                    <p class="leading-relaxed">${escapeHtml(c.noiDung)}</p>
-                </div>
-            `).join("");
+            if (isSpeaking) {
+                stopSpeech();
+                return;
+            }
+            const post = appState.posts.find(p => p.id === currentDetailId);
+            if (!post) return;
+
+            const fullText = [post.tieuDe, post.trichDan, post.noiDung, post.lienHeThucTe ? `Liên hệ thực tế: ${post.lienHeThucTe}` : ""].filter(Boolean).join(". ");
+            window.speechSynthesis.cancel();
+            const utter = new SpeechSynthesisUtterance(fullText);
+            utter.lang = "vi-VN";
+            utter.rate = appState.settings.speechRate || 1.0;
+
+            const voices = window.speechSynthesis.getVoices();
+            const viVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith("vi"));
+            if (viVoice) utter.voice = viVoice;
+
+            utter.onend = () => stopSpeech();
+            utter.onerror = () => stopSpeech();
+
+            isSpeaking = true;
+            const btn = document.getElementById("speechBtn");
+            if (btn) btn.innerHTML = `<span>⏹ Dừng đọc</span>`;
+            window.speechSynthesis.speak(utter);
+        }
+
+        function stopSpeech() {
+            isSpeaking = false;
+            if ("speechSynthesis" in window) {
+                window.speechSynthesis.cancel();
+            }
+            const btn = document.getElementById("speechBtn");
+            if (btn) btn.innerHTML = `<span>🔊 Nghe đọc</span>`;
+        }
+
+        function cycleSpeechRate() {
+            const rates = [0.9, 1.0, 1.2];
+            const cur = appState.settings.speechRate || 1.0;
+            const next = rates[(rates.indexOf(cur) + 1) % rates.length];
+            appState.settings.speechRate = next;
+            saveStateToStorage();
+            applySettingsToUI();
+            showToast(`Tốc độ đọc: ${next.toFixed(1)}x`);
         }
 
         // =========================================================================
-        // 10. GỬI BÀI MỚI & NÉN ẢNH TỰ ĐỘNG DƯỚI 180KB
+        // 9. GỬI BÀI MỚI & NÉN ẢNH TỰ ĐỘNG TRÊN TRÌNH DUYỆT
         // =========================================================================
-        function openSubmitModal(defaultType) {
+        function openSubmitModal(defaultType = "LoiBacDay") {
             if (!appState.currentUser) {
-                showToast("Vui lòng đăng nhập để đóng góp bài viết!");
+                showToast("Vui lòng đăng nhập trước khi gửi bài đóng góp!");
                 openLoginModal();
                 return;
             }
-            document.getElementById("subType").value = defaultType || "LoiBacDay";
             compressedBase64Image = "";
+            document.getElementById("subType").value = defaultType;
+            document.getElementById("subTitle").value = "";
+            document.getElementById("subQuote").value = "";
+            document.getElementById("subContent").value = "";
+            document.getElementById("subLesson").value = "";
+            document.getElementById("subImageFile").value = "";
             document.getElementById("compressInfo").textContent = "";
             document.getElementById("subImagePreview").classList.add("hidden");
             updateSubmitFormFields();
@@ -2148,32 +2052,52 @@
 
         function updateSubmitFormFields() {
             const type = document.getElementById("subType").value;
-            const isExample = type === "GuongSang";
-            document.getElementById("submitModalTitle").textContent = isExample ? "Gửi Gương Sáng Đồng Tâm" : "Gửi Câu Chuyện Về Bác";
-            document.getElementById("subTopicWrapper").classList.toggle("hidden", isExample);
-            document.getElementById("subQuoteWrapper").classList.toggle("hidden", isExample);
+            const titleEl = document.getElementById("submitModalTitle");
+            const quoteWrap = document.getElementById("subQuoteWrapper");
+            if (type === "GuongSang") {
+                titleEl.textContent = "Viết bài Gương sáng – Người Đồng Tâm làm theo lời Bác";
+                quoteWrap.classList.add("hidden");
+            } else {
+                titleEl.textContent = "Gửi câu chuyện & Lời dạy của Bác";
+                quoteWrap.classList.remove("hidden");
+            }
         }
 
         function handleImageCompression(event) {
-            const file = event.target.files[0];
+            const file = event.target.files && event.target.files[0];
             if (!file) return;
+
             const reader = new FileReader();
             reader.onload = function(e) {
                 const img = new Image();
                 img.onload = function() {
+                    const maxWidth = 1080;
+                    let w = img.width;
+                    let h = img.height;
+                    if (w > maxWidth) {
+                        h = Math.round((h * maxWidth) / w);
+                        w = maxWidth;
+                    }
                     const canvas = document.createElement("canvas");
-                    const maxW = 1080;
-                    const scale = img.width > maxW ? maxW / img.width : 1;
-                    canvas.width = img.width * scale;
-                    canvas.height = img.height * scale;
+                    canvas.width = w;
+                    canvas.height = h;
                     const ctx = canvas.getContext("2d");
-                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-                    compressedBase64Image = canvas.toDataURL("image/jpeg", 0.78);
-                    const kb = Math.round((compressedBase64Image.length * 3) / 4 / 1024);
-                    document.getElementById("compressInfo").textContent = `Đã tự động nén ảnh gọn nhẹ: ~${kb} KB`;
-                    const prev = document.getElementById("subImagePreview");
-                    prev.src = compressedBase64Image;
-                    prev.classList.remove("hidden");
+                    ctx.drawImage(img, 0, 0, w, h);
+
+                    let quality = 0.8;
+                    let dataUrl = canvas.toDataURL("image/jpeg", quality);
+                    while (dataUrl.length > 260000 && quality > 0.45) {
+                        quality -= 0.1;
+                        dataUrl = canvas.toDataURL("image/jpeg", quality);
+                    }
+
+                    compressedBase64Image = dataUrl;
+                    const approxKB = Math.round((dataUrl.length * 3) / 4 / 1024);
+                    document.getElementById("compressInfo").textContent = `Đã tối ưu ảnh còn ~${approxKB} KB (${w}x${h}px)`;
+
+                    const preview = document.getElementById("subImagePreview");
+                    preview.src = dataUrl;
+                    preview.classList.remove("hidden");
                 };
                 img.src = e.target.result;
             };
@@ -2182,54 +2106,19 @@
 
         async function handleSubmitNewPost(e) {
             e.preventDefault();
-            const user = appState.currentUser;
-            if (!user) return;
+            if (!appState.currentUser) return;
 
-            const saveBtn = document.getElementById("subSaveBtn");
-            saveBtn.disabled = true;
-            saveBtn.textContent = "Đang gửi bài lên hệ thống...";
+            const btn = document.getElementById("subSaveBtn");
+            btn.disabled = true;
+            btn.textContent = "Đang gửi...";
 
             const loaiBai = document.getElementById("subType").value;
-            const chuDe = loaiBai === "GuongSang" ? "Gương sáng Đồng Tâm" : document.getElementById("subTopic").value;
+            const chuDe = document.getElementById("subTopic").value;
             const tieuDe = document.getElementById("subTitle").value.trim();
-            const trichDan = loaiBai === "GuongSang" ? "" : document.getElementById("subQuote").value.trim();
+            const trichDan = loaiBai === "LoiBacDay" ? document.getElementById("subQuote").value.trim() : "";
             const noiDung = document.getElementById("subContent").value.trim();
             const lienHeThucTe = document.getElementById("subLesson").value.trim();
-
-            const combinedContent = trichDan ? `«${trichDan}»\n\n${noiDung}` : noiDung;
-
-            try {
-                const res = await callGasApi({
-                    action: "submitPost",
-                    loaiBai: loaiBai,
-                    tieuDe: tieuDe,
-                    noiDung: combinedContent,
-                    lienHeThucTe: lienHeThucTe,
-                    imageBase64: compressedBase64Image || "",
-                    tacGia: user.hoTen,
-                    maTacGia: user.maNV,
-                    autoApprove: false
-                });
-
-                saveBtn.disabled = false;
-                saveBtn.textContent = "Gửi duyệt bài";
-
-                if (res && res.status === "success") {
-                    closeSubmitModal();
-                    e.target.reset();
-                    await syncDataFromGoogleSheets(true);
-                    showToast(res.message || "Đã gửi bài! Đang chờ Bí thư / Phó Bí thư phê duyệt.");
-                    return;
-                }
-            } catch (err) {
-                // Dự phòng lưu cục bộ nếu mất mạng
-            }
-
-            saveBtn.disabled = false;
-            saveBtn.textContent = "Gửi duyệt bài";
-
-            const today = new Date();
-            const dateStr = `${String(today.getDate()).padStart(2, '0')}/${String(today.getMonth() + 1).padStart(2, '0')}/${today.getFullYear()}`;
+            const ngayDang = new Date().toLocaleDateString("vi-VN");
 
             const newPost = {
                 id: "BV" + Date.now(),
@@ -2239,29 +2128,51 @@
                 trichDan,
                 noiDung,
                 lienHeThucTe,
-                linkAnh: compressedBase64Image,
-                tacGia: user.hoTen,
-                maTacGia: user.maNV,
-                ngayDang: dateStr,
+                linkAnh: compressedBase64Image || "",
+                tacGia: appState.currentUser.hoTen,
+                maTacGia: appState.currentUser.maNV,
+                ngayDang,
                 trangThai: "ChoDuyet",
                 nguoiDuyet: "",
                 likes: []
             };
 
+            try {
+                await callGasApi({
+                    action: "submitPost",
+                    loaiBai,
+                    chuDe,
+                    tieuDe,
+                    trichDan,
+                    noiDung,
+                    lienHeThucTe,
+                    imageBase64: compressedBase64Image || "",
+                    tacGia: appState.currentUser.hoTen,
+                    maTacGia: appState.currentUser.maNV
+                });
+            } catch (err) {
+                // Lưu tạm trên máy nếu mất mạng
+            }
+
             appState.posts.unshift(newPost);
             saveStateToStorage();
             renderAll();
+
+            btn.disabled = false;
+            btn.textContent = "Gửi duyệt bài";
             closeSubmitModal();
-            e.target.reset();
             showToast("Đã gửi bài! Đang chờ Bí thư / Phó Bí thư phê duyệt.");
         }
 
         // =========================================================================
-        // 11. TẠO MÃ QR CHIA SẺ & THẺ ẢNH TRÍCH DẪN GỬI ZALO
+        // 10. MÃ QR CHIA SẺ, THẺ ẢNH TRÍCH DẪN & CHÉP GỬI ZALO
         // =========================================================================
         function openQrModal(postId) {
             const post = appState.posts.find(p => p.id === postId) || appState.posts[0];
-            const shareUrl = `${window.location.origin}${window.location.pathname}?bai=${post.id}`;
+            const baseUrl = window.location.protocol.startsWith("http") && !window.location.hostname.includes("localhost")
+                ? `${window.location.origin}${window.location.pathname}`
+                : `${APP_PUBLIC_URL}/`;
+            const shareUrl = `${baseUrl}?bai=${post.id}`;
 
             new QRious({
                 element: document.getElementById("qrCanvas"),

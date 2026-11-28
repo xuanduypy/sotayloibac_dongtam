@@ -2,11 +2,13 @@
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <meta name="theme-color" content="#7f1d1d">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#881337">
+    <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Lời Bác Dạy">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23881337'/%3E%3Ctext x='90' y='115' font-size='88' text-anchor='middle' fill='%23fef3c7'%3E📖%3C/text%3E%3C/svg%3E">
     <title>Sổ Tay Lời Bác Dạy – Chi Bộ Nhà Máy Nước Đồng Tâm</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -95,6 +97,8 @@
             transition: background-color 0.25s ease, color 0.25s ease;
             -webkit-tap-highlight-color: transparent;
             overscroll-behavior-y: contain;
+            padding-top: env(safe-area-inset-top);
+            padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
         }
 
         .ux-card {
@@ -227,24 +231,28 @@
     <header class="sticky top-0 z-30 border-b backdrop-blur-md" style="background-color: color-mix(in srgb, var(--ux-surface) 92%, transparent); border-color: var(--ux-border);">
         <div class="max-w-3xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
             <!-- Góc trái: Biểu tượng & Tên ứng dụng -->
-            <div onclick="switchTab('home')" class="flex items-center gap-2.5 cursor-pointer select-none">
+            <div onclick="switchTab('home')" class="flex items-center gap-2.5 cursor-pointer select-none min-w-0">
                 <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 shadow-sm" style="background: linear-gradient(135deg, #881337, #b45309); color: #fff;">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
                 </div>
-                <div>
-                    <h1 class="font-bold text-base leading-tight tracking-tight">Sổ Tay Lời Bác Dạy</h1>
+                <div class="min-w-0">
+                    <h1 class="font-bold text-sm sm:text-base leading-tight tracking-tight truncate">Sổ Tay Lời Bác Dạy</h1>
+                    <p class="text-[11px] truncate" style="color: var(--ux-text-muted);">Chi bộ NMN Đồng Tâm</p>
+                </div>
+            </div>
+
             <!-- Góc phải: Nút làm mới, Chuông thông báo (#074) & Nút Đăng nhập / Avatar -->
-            <div class="flex items-center gap-2">
-                <!-- Nút làm mới dữ liệu nhanh (Hữu ích trên cả máy tính & điện thoại) -->
+            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <!-- Nút làm mới dữ liệu nhanh -->
                 <button id="headerRefreshBtn" onclick="syncDataFromGoogleSheets(false)" title="Đồng bộ dữ liệu mới nhất" aria-label="Đồng bộ dữ liệu mới nhất" class="p-2.5 rounded-xl border transition active:scale-95" style="background-color: var(--ux-surface-alt); border-color: var(--ux-border);">
                     <svg id="headerRefreshIcon" class="w-5 h-5 transition-transform duration-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
                 </button>
 
-                <!-- Chuông thông báo duyệt bài (Chỉ hiện với Bí thư, Phó Bí thư, Quản trị) -->
+                <!-- Chuông thông báo duyệt bài (#074 - Chỉ hiện với Bí thư, Phó Bí thư, Quản trị) -->
                 <div id="notifBellWrapper" class="relative hidden">
-                    <button id="notifBellBtn" onclick="toggleNotifDropdown(event)" aria-expanded="false" aria-label="Thông báo bài chờ duyệt" class="relative p-2.5 rounded-xl border transition active:scale-95" style="background-color: var(--ux-surface-alt); border-color: var(--ux-border);">
+                    <button id="notifBellBtn" onclick="toggleNotifDropdown(event)" aria-label="Thông báo bài chờ duyệt" aria-expanded="false" class="relative p-2.5 rounded-xl border transition active:scale-95" style="background-color: var(--ux-surface-alt); border-color: var(--ux-border);">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
-                        <span id="notifBadge" class="hidden absolute -top-1 -right-1 min-w-[20px] h-5 px-1 rounded-full bg-red-600 text-white text-[11px] font-bold flex items-center justify-center shadow">0</span>
+                        <span id="notifBadge" class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-red-600 text-white text-[10px] font-bold flex items-center justify-center shadow">0</span>
                     </button>
 
                     <!-- Khung thả xuống danh sách bài chờ duyệt (#074) -->
@@ -334,6 +342,11 @@
                 <button onclick="openSubmitModal('GuongSang')" class="px-3.5 py-2.5 rounded-xl text-xs font-semibold text-white shrink-0 shadow-sm active:scale-95 transition" style="background-color: var(--ux-primary);">
                     + Viết gương sáng
                 </button>
+            </div>
+
+            <div class="relative">
+                <svg class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2" style="color: var(--ux-text-muted);" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                <input type="text" id="examplesSearchInput" oninput="renderExamplesTab()" placeholder="Tìm gương sáng, sáng kiến Kaizen, tên đồng nghiệp..." class="w-full pl-10 pr-4 py-2.5 text-sm rounded-xl border focus:outline-none focus:ring-2" style="background-color: var(--ux-surface); border-color: var(--ux-border); --tw-ring-color: var(--ux-primary);">
             </div>
 
             <div id="examplesList" class="space-y-4">
@@ -529,8 +542,8 @@
                 </div>
 
                 <!-- Hướng dẫn cài đặt lên màn hình chính -->
-                <button onclick="openInstallGuideModal()" class="w-full py-2.5 px-3.5 rounded-xl border flex items-center justify-between text-left text-sm font-medium transition hover:opacity-85" style="border-color: var(--ux-border);">
-                    <span>Cài đặt ứng dụng lên màn hình chính</span>
+                <button id="installAppBtn" onclick="triggerInstallOrGuide()" class="w-full py-2.5 px-3.5 rounded-xl border flex items-center justify-between text-left text-sm font-medium transition hover:opacity-85" style="border-color: var(--ux-border);">
+                    <span id="installAppBtnLabel">Cài đặt ứng dụng lên màn hình chính</span>
                     <svg class="w-4 h-4" style="color: var(--ux-text-muted);" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
                 </button>
 
@@ -548,6 +561,13 @@
         </section>
 
     </main>
+
+    <!-- =====================================================================
+         NÚT VỀ ĐẦU TRANG (BACK TO TOP - TỰ HIỆN KHI LƯỚT XUỐNG DƯỚI)
+    ====================================================================== -->
+    <button id="backToTopBtn" onclick="scrollToTopSmooth()" aria-label="Cuộn về đầu trang" title="Về đầu trang" class="fixed bottom-20 left-4 z-30 w-11 h-11 rounded-full border shadow-lg flex items-center justify-center transition-all duration-300 opacity-0 translate-y-4 pointer-events-none active:scale-90" style="background-color: var(--ux-surface); border-color: var(--ux-border); color: var(--ux-primary);">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/></svg>
+    </button>
 
     <!-- =====================================================================
          NÚT THAO TÁC NỔI DẠNG TỎA TRÒN (#011 - RADIAL FLOATING BUTTON)
@@ -576,7 +596,7 @@
     <!-- =====================================================================
          THANH ĐIỀU HƯỚNG ĐÁY (BOTTOM NAVIGATION BAR - 4 TAB CỐ ĐỊNH)
     ====================================================================== -->
-    <nav aria-label="Điều hướng chính" class="fixed bottom-0 inset-x-0 z-30 border-t backdrop-blur-md" style="background-color: color-mix(in srgb, var(--ux-surface) 95%, transparent); border-color: var(--ux-border);">
+    <nav aria-label="Điều hướng chính" class="fixed bottom-0 inset-x-0 z-30 border-t backdrop-blur-md" style="background-color: color-mix(in srgb, var(--ux-surface) 95%, transparent); border-color: var(--ux-border); padding-bottom: env(safe-area-inset-bottom);">
         <div class="max-w-3xl mx-auto grid grid-cols-4 h-16">
             <button onclick="switchTab('home')" data-nav="home" class="nav-tab flex flex-col items-center justify-center gap-1 text-[11px] font-bold transition" style="color: var(--ux-primary);">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
@@ -877,64 +897,15 @@
 
     <script>
         // =========================================================================
-        // 0. ĐƯỜNG LINK GOOGLE APPS SCRIPT API MẶC ĐỊNH CỦA CHI BỘ ĐỒNG TÂM
+        // 1. CẤU HÌNH KẾT NỐI MÁY CHỦ GOOGLE SHEETS (ẨN TRONG MÃ NGUỒN)
         // =========================================================================
         const GAS_API_URL = "https://script.google.com/macros/s/AKfycbzxO__eSZTeI-zkfq4nBSizZRHiONd20H4L05Z6zS1XY_287HWlP66T_3xBb18Nvu5a1A/exec";
 
         // =========================================================================
-        // 1. TẠO MANIFEST PWA & SERVICE WORKER OFFLINE ĐỘNG
-        // =========================================================================
-        (function injectPwaManifestAndSW() {
-            const manifest = {
-                name: "Sổ Tay Lời Bác Dạy – Chi Bộ Nhà Máy Nước Đồng Tâm",
-                short_name: "Lời Bác Dạy",
-                start_url: ".",
-                display: "standalone",
-                background_color: "#faf8f5",
-                theme_color: "#881337",
-                icons: [{
-                    src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23881337'/%3E%3Ctext x='50' y='64' font-size='50' text-anchor='middle' fill='%23fef3c7'%3E📖%3C/text%3E%3C/svg%3E",
-                    sizes: "192x192",
-                    type: "image/svg+xml"
-                }]
-            };
-            const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
-            const link = document.createElement('link');
-            link.rel = 'manifest';
-            link.href = URL.createObjectURL(blob);
-            document.head.appendChild(link);
-
-            // Đăng ký Service Worker tối giản hỗ trợ chạy ngoại tuyến
-            if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
-                const swCode = `
-                    const CACHE_NAME = 'dongtam-loibac-v1';
-                    self.addEventListener('install', e => self.skipWaiting());
-                    self.addEventListener('activate', e => e.waitUntil(clients.claim()));
-                    self.addEventListener('fetch', e => {
-                        if (e.request.method !== 'GET' || e.request.url.includes('script.google.com')) return;
-                        e.respondWith(
-                            fetch(e.request).then(res => {
-                                const clone = res.clone();
-                                caches.open(CACHE_NAME).then(c => c.put(e.request, clone));
-                                return res;
-                            }).catch(() => caches.match(e.request))
-                        );
-                    });
-                `;
-                const swBlob = new Blob([swCode], { type: 'application/javascript' });
-                navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
-            }
-        })();
-
-        // =========================================================================
-        // 2. DỮ LIỆU MẪU KHỞI ĐẦU / DỰ PHÒNG KHI SHEETS CHƯA CÓ BÀI
+        // 2. DỮ LIỆU KHỞI TẠO BAN ĐẦU (KHO LỜI BÁC DẠY & GƯƠNG SÁNG ĐỒNG TÂM)
         // =========================================================================
         const INITIAL_USERS = [
-            { maNV: "NV01", hoTen: "Huỳnh Xuân Duy", boPhan: "Tổ Vận hành", quyenHan: "Admin", maPIN: "1234", diem: 85 },
-            { maNV: "BT01", hoTen: "Đồng chí Bí thư", boPhan: "Ban Chi ủy", quyenHan: "BiThu", maPIN: "1234", diem: 92 },
-            { maNV: "PBT01", hoTen: "Đồng chí Phó Bí thư", boPhan: "Ban Chi ủy", quyenHan: "PhoBiThu", maPIN: "1234", diem: 88 },
-            { maNV: "TV01", hoTen: "Nguyễn Phú Việt Cường", boPhan: "Tổ Kỹ thuật - Bảo trì", quyenHan: "ThanhVien", maPIN: "1234", diem: 76 },
-            { maNV: "TV02", hoTen: "Trần Minh Tâm", boPhan: "Trạm Bơm Sông Tiền", quyenHan: "ThanhVien", maPIN: "1234", diem: 64 }
+            { maNV: "NV01", hoTen: "Huỳnh Xuân Duy", boPhan: "Tổ Vận hành", quyenHan: "Quản trị", maPIN: "1234", diem: 0 }
         ];
 
         const INITIAL_POSTS = [
@@ -942,188 +913,136 @@
                 id: "BV01",
                 loaiBai: "LoiBacDay",
                 chuDe: "Tiết kiệm & Chống lãng phí",
-                tieuDe: "Chiếc phong bì dùng lại nhiều lần – Tiết kiệm từ việc nhỏ nhất",
-                trichDan: "“Một hạt thóc, một đồng tiền, một tấc vải, một tờ giấy đều là mồ hôi nước mắt của nhân dân, vì vậy phải tiết kiệm, không được lãng phí.”",
-                noiDung: "Trong những năm kháng chiến cũng như khi về Thủ đô, Bác Hồ luôn giữ thói quen dùng lại những chiếc phong bì công văn cũ bằng cách gạch tên người gửi cũ, dán đè mảnh giấy nhỏ lên để gửi đi tiếp. Bác tính toán rằng một chiếc phong bì tuy nhỏ, nhưng nếu hàng nghìn cơ quan cùng tiết kiệm thì mỗi năm sẽ tiết kiệm cho đất nước hàng tấn giấy.",
-                lienHeThucTe: "Tại Nhà máy Nước Đồng Tâm, tiết kiệm không chờ việc lớn mà bắt đầu từ từng ca trực: tắt thiết bị điện, đèn chiếu sáng khu vực không sử dụng; tận dụng văn phòng phẩm và đẩy mạnh số hóa kiểm tra thiết bị qua mã QR để giảm giấy in, tránh sai sót thủ công.",
+                tieuDe: "Chiếc phong bì dùng lại nhiều lần",
+                trichDan: "«Một tờ giấy, một chiếc phong bì tuy nhỏ, nhưng hàng vạn cơ quan cùng tiết kiệm thì sẽ thành một món lợi lớn cho dân, cho nước.»",
+                noiDung: "Trong suốt quá trình làm việc tại Phủ Chủ tịch, Bác Hồ luôn giữ thói quen sử dụng lại những chiếc phong bì công văn cũ bằng cách dán đè giấy trắng lên mặt trước hoặc lộn trái phong bì để dùng tiếp. Người trân trọng từng mẩu giấy, từng giọt mực vì hiểu rằng mọi vật chất đều kết tinh từ mồ hôi, công sức của nhân dân.",
+                lienHeThucTe: "Tại Nhà máy Nước Đồng Tâm, thực hành tiết kiệm bắt đầu từ những việc nhỏ nhất: in ấn hai mặt, tắt thiết bị điện khi hết ca, tận dụng vật tư phụ tùng còn tốt và số hóa nhật ký vận hành bằng mã QR.",
                 linkAnh: "",
-                tacGia: "Ban Chi ủy",
-                maTacGia: "BT01",
-                ngayDang: "20/11/2026",
+                tacGia: "Ban Tuyên giáo Chi bộ",
+                maTacGia: "NV01",
+                ngayDang: "01/11/2026",
                 trangThai: "DaDuyet",
-                nguoiDuyet: "Đồng chí Bí thư",
-                likes: ["NV01", "BT01", "PBT01", "TV01", "TV02"]
+                nguoiDuyet: "Chi ủy Đồng Tâm",
+                likes: []
             },
             {
                 id: "BV02",
                 loaiBai: "LoiBacDay",
-                chuDe: "Đạo đức & Phục vụ",
-                tieuDe: "Bác Hồ thăm Nhà máy Nước Yên Phụ và lời dặn công nhân ngành nước",
-                trichDan: "“Các cô, các chú làm nghề sản xuất nước sạch là phục vụ trực tiếp đời sống hằng ngày của nhân dân. Phải giữ cho nước luôn sạch, luôn đủ và không để nhân dân thiếu nước.”",
-                noiDung: "Ngay sau ngày tiếp quản Thủ đô năm 1954, Bác Hồ đã đến thăm Nhà máy Nước Yên Phụ. Bác ân cần thăm hỏi đời sống công nhân, kiểm tra khu vực bể lắng, bể lọc và căn dặn anh em phải nêu cao tinh thần làm chủ, giữ gìn máy móc an toàn, bảo đảm nguồn nước sạch liên tục cho đồng bào.",
-                lienHeThucTe: "Mỗi mét khối nước sạch Nhà máy Nước Đồng Tâm cung cấp gắn liền với sức khỏe nhân dân khu vực phía Đông tỉnh. Mọi giải pháp tiết giảm chi phí điện, hóa chất đều phải đặt trên nguyên tắc bảo đảm tuyệt đối chất lượng nước đạt chuẩn và dịch vụ cấp nước liên tục 24/24.",
+                chuDe: "Trách nhiệm & Kỹ thuật",
+                tieuDe: "Bác Hồ thăm Nhà máy Nước Yên Phụ",
+                trichDan: "«Nước sạch là nhu cầu thiết yếu hằng ngày của nhân dân. Các cô, các chú phải giữ gìn máy móc thật tốt, bảo đảm nước luôn sạch và chảy đều đến từng nhà.»",
+                noiDung: "Khi đến thăm Nhà máy Nước Yên Phụ (Hà Nội), Bác Hồ đã đi kiểm tra tận khu vực bể lắng, bể lọc và phòng máy bơm. Bác ân cần dặn dò cán bộ, công nhân ngành nước phải coi việc giữ gìn vệ sinh nguồn nước và vận hành máy móc an toàn như giữ gìn sức khỏe của chính người thân mình.",
+                lienHeThucTe: "Mỗi ca trực vận hành tại Nhà máy Nước Đồng Tâm cần tuân thủ nghiêm ngặt quy trình kiểm tra thông số SCADA, định lượng hóa chất chuẩn xác, không chủ quan bỏ qua bất kỳ dấu hiệu bất thường nào của hệ thống.",
                 linkAnh: "",
-                tacGia: "Huỳnh Xuân Duy",
+                tacGia: "Ban Tuyên giáo Chi bộ",
                 maTacGia: "NV01",
-                ngayDang: "21/11/2026",
+                ngayDang: "03/11/2026",
                 trangThai: "DaDuyet",
-                nguoiDuyet: "Đồng chí Bí thư",
-                likes: ["NV01", "BT01", "TV01", "TV02"]
+                nguoiDuyet: "Chi ủy Đồng Tâm",
+                likes: []
             },
             {
                 id: "BV03",
                 loaiBai: "LoiBacDay",
-                chuDe: "Trách nhiệm & Kỹ thuật",
-                tieuDe: "Bác Hồ tiết kiệm thời gian – Quý trọng công sức của tập thể",
-                trichDan: "“Tiết kiệm thời giờ của mình và của người khác. Một việc làm đáng lẽ một giờ xong, nhưng vì lề mề kéo dài hai ba giờ, thế là lãng phí.”",
-                noiDung: "Chủ tịch Hồ Chí Minh luôn làm việc khoa học, đúng giờ và tôn trọng thời gian của người khác. Trong tác phẩm “Cần, Kiệm, Liêm, Chính”, Bác phê bình thói làm việc chậm trễ, hội họp kéo dài không trọng tâm, làm tiêu hao sức lao động chung.",
-                lienHeThucTe: "Trong vận hành dây chuyền xử lý nước, phát hiện sớm thông số bất thường trên SCADA và báo ngay cho tổ bảo trì xử lý từ đầu giúp ngăn ngừa sự cố lớn. Chuẩn hóa biểu mẫu giao ca cũng giúp giảm thời gian ghi chép lặp lại.",
+                chuDe: "Tiết kiệm & Chống lãng phí",
+                tieuDe: "Tiết kiệm thời gian là quý trọng công sức tập thể",
+                trichDan: "«Thời gian là vàng bạc. Một việc đáng lẽ làm một giờ mà kéo dài thành hai, ba giờ vì thiếu tổ chức, thiếu tập trung thì đó cũng là lãng phí.»",
+                noiDung: "Trong tác phẩm “Cần, Kiệm, Liêm, Chính”, Bác Hồ phân tích rất sâu sắc rằng lãng phí thời gian còn tai hại hơn lãng phí tiền bạc, vì tiền bạc mất đi có thể làm ra lại được, còn thời gian đã qua thì không bao giờ lấy lại được.",
+                lienHeThucTe: "Chuẩn bị đầy đủ dụng cụ trước khi bảo trì, bàn giao ca trực rõ ràng mạch lạc và phối hợp nhịp nhàng giữa tổ Vận hành – Bảo trì giúp xử lý sự cố đường ống nhanh chóng, giảm thời gian gián đoạn cấp nước.",
                 linkAnh: "",
-                tacGia: "Nguyễn Phú Việt Cường",
-                maTacGia: "TV01",
-                ngayDang: "22/11/2026",
+                tacGia: "Ban Tuyên giáo Chi bộ",
+                maTacGia: "NV01",
+                ngayDang: "05/11/2026",
                 trangThai: "DaDuyet",
-                nguoiDuyet: "Đồng chí Phó Bí thư",
-                likes: ["NV01", "PBT01", "TV01"]
+                nguoiDuyet: "Chi ủy Đồng Tâm",
+                likes: []
             },
             {
                 id: "BV04",
                 loaiBai: "LoiBacDay",
-                chuDe: "Tiết kiệm & Chống lãng phí",
-                tieuDe: "25.000 đồng tiền tiết kiệm gửi bộ đội phòng không",
-                trichDan: "“Tiết kiệm không phải là bủn xỉn. Khi có việc đáng làm, việc ích lợi cho đồng bào, cho Tổ quốc, thì dù bao nhiêu công, tốn bao nhiêu của cũng vui lòng.”",
-                noiDung: "Mùa hè năm 1967, thấy bộ đội phòng không trực chiến trên nóc Hội trường Ba Đình giữa trời nắng gắt, Bác Hồ đã rút toàn bộ 25.000 đồng tiền nhuận bút và tiền tiết kiệm cá nhân gửi tặng Bộ Quốc phòng để mua nước uống giải nhiệt cho các chiến sĩ.",
-                lienHeThucTe: "Tối ưu hóa điện năng chạy bơm, giảm tỷ lệ thất thoát nước và bảo trì phòng ngừa tốt tại nhà máy sẽ tạo nguồn lực tài chính để tái đầu tư nâng cấp thiết bị và chăm lo đời sống, an toàn lao động cho anh em công nhân.",
+                chuDe: "Đạo đức & Phục vụ",
+                tieuDe: "25.000 đồng tiền tiết kiệm gửi tặng bộ đội phòng không",
+                trichDan: "«Tiết kiệm không phải là bủn xỉn. Khi không nên chi thì một đồng xu cũng không tiêu; khi có việc đáng làm, việc ích lợi cho đồng bào, cho Tổ quốc thì bao nhiêu công, bao nhiêu của cũng vui lòng.»",
+                noiDung: "Mùa hè năm 1967, biết tin bộ đội phòng không trực chiến trên nóc nhà cao tầng giữa trời nắng gắt, Bác Hồ đã trích toàn bộ 25.000 đồng tiền tiết kiệm từ nhuận bút viết báo của mình gửi tặng để mua nước giải khát cho các chiến sĩ.",
+                lienHeThucTe: "Tiết kiệm điện năng bơm, tối ưu hóa chất và giảm tỷ lệ thất thoát nước tại nhà máy không phải là cắt xén quy trình an toàn, mà là tạo nguồn lực tái đầu tư thiết bị và nâng cao chất lượng phục vụ khách hàng.",
                 linkAnh: "",
-                tacGia: "Đồng chí Phó Bí thư",
-                maTacGia: "PBT01",
-                ngayDang: "23/11/2026",
+                tacGia: "Ban Tuyên giáo Chi bộ",
+                maTacGia: "NV01",
+                ngayDang: "08/11/2026",
                 trangThai: "DaDuyet",
-                nguoiDuyet: "Đồng chí Bí thư",
-                likes: ["BT01", "PBT01", "TV02"]
+                nguoiDuyet: "Chi ủy Đồng Tâm",
+                likes: []
             },
             {
                 id: "BV05",
                 loaiBai: "LoiBacDay",
                 chuDe: "Trách nhiệm & Kỹ thuật",
-                tieuDe: "Bài học về “Chiếc đồng hồ” và sự phối hợp đồng bộ",
-                trichDan: "“Trong một chiếc đồng hồ, mỗi bộ phận đều có nhiệm vụ riêng; tất cả phải ăn khớp với nhau thì đồng hồ mới chạy đúng giờ.”",
-                noiDung: "Tại Hội nghị cán bộ cải tiến quản lý xí nghiệp, Bác Hồ lấy ví dụ chiếc đồng hồ quả quýt để giảng giải về tinh thần đoàn kết và phân công nhiệm vụ. Nếu một bánh răng nhỏ bị kẹt thì cả chiếc đồng hồ sẽ ngừng chạy.",
-                lienHeThucTe: "Vận hành nhà máy nước là dây chuyền khép kín: từ trạm bơm nước thô, xử lý hóa chất, vận hành trung tâm, bảo trì cơ điện đến chăm sóc khách hàng. Thực hiện nghiêm nguyên tắc “5 rõ” (rõ người, rõ việc, rõ trách nhiệm, rõ tiến độ, rõ kết quả) giúp hệ thống vận hành trơn tru.",
+                tieuDe: "Bài học từ chiếc đồng hồ",
+                trichDan: "«Trong chiếc đồng hồ, mỗi bộ phận đều có nhiệm vụ riêng; không bộ phận nào được phép ngừng chạy hoặc tranh việc của bộ phận khác thì đồng hồ mới chỉ giờ đúng.»",
+                noiDung: "Năm 1954, khi cán bộ dự hội nghị bàn về điều động công tác có tâm lý kén chọn vị trí, Bác Hồ đã lấy ví dụ về chiếc đồng hồ quả quýt để giảng giải về tinh thần đoàn kết, kỷ luật và sự phối hợp đồng bộ trong một tập thể.",
+                lienHeThucTe: "Từ trạm bơm nước thô Sông Tiền, cụm xử lý, phòng hóa nghiệm đến mạng lưới cấp nước đều là những mắt xích không thể tách rời; mỗi vị trí làm tròn trách nhiệm sẽ bảo đảm dòng nước sạch thông suốt.",
                 linkAnh: "",
-                tacGia: "Huỳnh Xuân Duy",
+                tacGia: "Ban Tuyên giáo Chi bộ",
                 maTacGia: "NV01",
-                ngayDang: "24/11/2026",
+                ngayDang: "12/11/2026",
                 trangThai: "DaDuyet",
-                nguoiDuyet: "Đồng chí Bí thư",
-                likes: ["NV01", "BT01", "PBT01"]
+                nguoiDuyet: "Chi ủy Đồng Tâm",
+                likes: []
             },
             {
                 id: "BV06",
                 loaiBai: "LoiBacDay",
                 chuDe: "Đạo đức & Phục vụ",
-                tieuDe: "Bữa cơm giản dị và ý thức trân trọng thành quả lao động",
-                trichDan: "“Cán bộ, đảng viên phải là người xung phong gương mẫu trong mọi việc, từ việc nhỏ đến việc lớn; không phô trương hình thức, không lãng phí của công.”",
-                noiDung: "Bữa cơm hằng ngày của Bác Hồ chỉ có vài món đạm bạc. Khi có hạt cơm rơi vãi trên bàn, Bác nhẹ nhàng nhặt lên ăn và nhắc nhở mọi người phải trân trọng công sức lao động của nhân dân.",
-                lienHeThucTe: "Vật tư, phụ tùng và dụng cụ sửa chữa tại công ty đều được tạo nên từ mồ hôi công sức tập thể. Quản lý chặt chẽ kho vật tư, không thay thế khi chưa cần thiết là hành động thiết thực xây dựng văn hóa liêm chính.",
+                tieuDe: "Việc gì lợi cho dân phải hết sức làm",
+                trichDan: "«Việc gì lợi cho dân, ta phải hết sức làm. Việc gì hại đến dân, ta phải hết sức tránh. Chúng ta phải yêu dân, kính dân thì dân mới yêu ta, kính ta.»",
+                noiDung: "Ngay từ những ngày đầu thành lập nước, trong thư gửi Ủy ban nhân dân các kỳ, tỉnh, huyện và làng, Bác Hồ đã đặt lợi ích và sự hài lòng của nhân dân làm thước đo cao nhất cho mọi hoạt động phục vụ.",
+                lienHeThucTe: "Tiếp tục lan tỏa mô hình “Nụ cười công sở – phục vụ khách hàng tận tâm”: lắng nghe phản ánh của người dân về áp lực, chất lượng nước, giải thích thấu đáo và xử lý dứt điểm không né tránh.",
                 linkAnh: "",
-                tacGia: "Ban Chi ủy",
-                maTacGia: "BT01",
-                ngayDang: "25/11/2026",
+                tacGia: "Ban Tuyên giáo Chi bộ",
+                maTacGia: "NV01",
+                ngayDang: "15/11/2026",
                 trangThai: "DaDuyet",
-                nguoiDuyet: "Đồng chí Phó Bí thư",
-                likes: ["BT01", "TV01"]
+                nguoiDuyet: "Chi ủy Đồng Tâm",
+                likes: []
             },
-            {
-                id: "BV07",
-                loaiBai: "LoiBacDay",
-                chuDe: "Đạo đức & Phục vụ",
-                tieuDe: "Lắng nghe ý kiến nhân dân – Tận tâm phục vụ khách hàng",
-                trichDan: "“Việc gì lợi cho dân, ta phải hết sức làm. Việc gì hại đến dân, ta phải hết sức tránh.”",
-                noiDung: "Suốt cuộc đời hoạt động cách mạng, Bác Hồ luôn dặn dò cán bộ phải gần dân, lắng nghe tâm tư nguyện vọng của nhân dân, không được quan liêu hay né tránh giải quyết khó khăn của người dân.",
-                lienHeThucTe: "Nâng chất mô hình “Nụ cười công sở – phục vụ khách hàng tận tâm”: tiếp nhận thông tin sự cố rò rỉ hay phản ánh của khách hàng với thái độ cầu thị, xử lý nhanh gọn và phản hồi kết quả rõ ràng.",
-                linkAnh: "",
-                tacGia: "Nguyễn Phú Việt Cường",
-                maTacGia: "TV01",
-                ngayDang: "26/11/2026",
-                trangThai: "DaDuyet",
-                nguoiDuyet: "Đồng chí Bí thư",
-                likes: ["NV01", "TV01", "TV02"]
-            },
-            {
-                id: "BV08",
-                loaiBai: "LoiBacDay",
-                chuDe: "Tiết kiệm & Chống lãng phí",
-                tieuDe: "Đôi dép cao su và tác phong giản dị, nêu gương",
-                trichDan: "“Cần, Kiệm, Liêm, Chính là nền tảng của đời sống mới, là thước đo phẩm chất của người cán bộ, đảng viên.”",
-                noiDung: "Đôi dép cao su đã gắn bó với Bác Hồ suốt hơn 20 năm. Khi quai dép bị tụt, Bác tự tay sửa lại để dùng tiếp chứ nhất định không đổi đôi mới khi vẫn còn đi được.",
-                lienHeThucTe: "Tận dụng tối đa thiết bị, dụng cụ còn khả năng làm việc an toàn; thẳng thắn nhận trách nhiệm và không đùn đẩy khi có phát sinh trong ca trực.",
-                linkAnh: "",
-                tacGia: "Trần Minh Tâm",
-                maTacGia: "TV02",
-                ngayDang: "27/11/2026",
-                trangThai: "DaDuyet",
-                nguoiDuyet: "Đồng chí Bí thư",
-                likes: ["BT01", "TV02"]
-            },
-            // 3 BÀI GƯƠNG SÁNG ĐỒNG TÂM
             {
                 id: "GS01",
                 loaiBai: "GuongSang",
-                chuDe: "Cải tiến kỹ thuật",
-                tieuDe: "Sáng kiến bộ công cụ lắp Coupling động cơ bằng ty ren",
+                chuDe: "Gương sáng Đồng Tâm",
+                tieuDe: "Cải tiến dụng cụ lắp Coupling động cơ bằng ty ren",
                 trichDan: "",
-                noiDung: "Tổ Kỹ thuật - Bảo trì đã nghiên cứu, chế tạo thành công công cụ hỗ trợ thao tác lắp Coupling động cơ thay thế phương pháp dùng cảo cơ khí truyền thống bằng hệ thống ty ren đồng tâm.",
-                lienHeThucTe: "Giúp giảm đáng kể sức lao động, rút ngắn 40% thời gian bảo trì máy bơm, bảo đảm an toàn tuyệt đối cho trục động cơ và người thao tác.",
+                noiDung: "Tổ kỹ thuật bảo trì đã nghiên cứu thay thế phương pháp dùng cảo cơ khí truyền thống bằng bộ dụng cụ ty ren chuyên dụng khi tháo lắp Coupling động cơ bơm công suất lớn.",
+                lienHeThucTe: "Sáng kiến giúp giảm hơn 50% thời gian thao tác, giảm sức lao động nặng nhọc, tránh hư hỏng bạc đạn trục động cơ và bảo đảm an toàn tuyệt đối cho anh em bảo trì.",
                 linkAnh: "",
-                tacGia: "Nguyễn Phú Việt Cường",
-                maTacGia: "TV01",
-                ngayDang: "24/11/2026",
+                tacGia: "Tổ Kỹ thuật Bảo trì",
+                maTacGia: "NV01",
+                ngayDang: "18/11/2026",
                 trangThai: "DaDuyet",
-                nguoiDuyet: "Đồng chí Bí thư",
-                likes: ["NV01", "BT01", "PBT01", "TV01", "TV02"]
+                nguoiDuyet: "Chi ủy Đồng Tâm",
+                likes: []
             },
             {
                 id: "GS02",
                 loaiBai: "GuongSang",
-                chuDe: "Số hóa & Kaizen",
-                tieuDe: "Ứng dụng mã QR kiểm tra thiết bị theo ca trực tại Nhà máy",
+                chuDe: "Gương sáng Đồng Tâm",
+                tieuDe: "Số hóa nhật ký kiểm tra thiết bị ca trực bằng mã QR",
                 trichDan: "",
-                noiDung: "Tổ Vận hành đã triển khai gắn mã QR tại các cụm bơm và tủ điện trọng yếu. Nhân viên trực ca chỉ cần dùng điện thoại quét mã để đối chiếu thông số chuẩn và ghi nhận tình trạng thiết bị tức thì.",
-                lienHeThucTe: "Xóa bỏ tình trạng ghi chép giấy rời rạc, giúp phát hiện sớm các dấu hiệu bất thường về nhiệt độ, độ rung và lưu vết lịch sử bảo trì minh bạch.",
+                noiDung: "Đoàn viên thanh niên và tổ vận hành đã triển khai dán mã QR tại các cụm bơm và tủ điện; nhân viên trực ca quét mã trên điện thoại để ghi nhận thông số kiểm tra tức thì.",
+                lienHeThucTe: "Giảm đáng kể giấy in sổ sách hằng tháng, giúp lãnh đạo nhà máy theo dõi lịch sử bảo trì thiết bị minh bạch và phát hiện sớm nguy cơ sự cố.",
                 linkAnh: "",
-                tacGia: "Huỳnh Xuân Duy",
+                tacGia: "Chi đoàn Thanh niên",
                 maTacGia: "NV01",
-                ngayDang: "26/11/2026",
+                ngayDang: "22/11/2026",
                 trangThai: "DaDuyet",
-                nguoiDuyet: "Đồng chí Phó Bí thư",
-                likes: ["NV01", "BT01", "PBT01", "TV01"]
-            },
-            {
-                id: "GS03",
-                loaiBai: "GuongSang",
-                chuDe: "Trực ca an toàn",
-                tieuDe: "Phát hiện và xử lý kịp thời sự cố rò rỉ tuyến ống trong ca đêm",
-                trichDan: "",
-                noiDung: "Trong ca trực đêm lúc 02h15, nhân viên vận hành theo dõi biến động áp lực trên màn hình giám sát đã kịp thời khoanh vùng điểm rò rỉ và phối hợp đội trực sự cố khắc phục ngay trước giờ cao điểm buổi sáng.",
-                lienHeThucTe: "Hạn chế tối đa lượng nước thất thoát và không làm gián đoạn sinh hoạt của người dân khu vực.",
-                linkAnh: "",
-                tacGia: "Trần Minh Tâm",
-                maTacGia: "TV02",
-                ngayDang: "28/11/2026",
-                trangThai: "ChoDuyet",
-                nguoiDuyet: "",
+                nguoiDuyet: "Chi ủy Đồng Tâm",
                 likes: []
             }
         ];
 
-        const INITIAL_COMMENTS = [
-            { id: "C01", maBaiViet: "BV01", hoTen: "Huỳnh Xuân Duy", boPhan: "Tổ Vận hành", noiDung: "Ca trực hôm nay tôi sẽ rà soát tắt toàn bộ đèn chiếu sáng khu vực hành lang sau 22h.", thoiGian: "Hôm nay, 08:15" },
-            { id: "C02", maBaiViet: "BV02", hoTen: "Nguyễn Phú Việt Cường", boPhan: "Tổ Kỹ thuật", noiDung: "Luôn đặt chất lượng nước và an toàn thiết bị lên hàng đầu trong mọi phương án bảo trì.", thoiGian: "Hôm qua, 16:40" }
-        ];
+        const INITIAL_COMMENTS = [];
 
         // =========================================================================
-        // 3. QUẢN LÝ TRẠNG THÁI ỨNG DỤNG (STATE MANAGEMENT)
+        // 3. QUẢN LÝ TRẠNG THÁI ỨNG DỤNG & BIẾN TOÀN CỤC
         // =========================================================================
         let appState = {
             currentUser: null,
@@ -1140,7 +1059,33 @@
                 speechRate: 0.95
             }
         };
-// ... existing code ... -->
+
+        let currentHomeTopic = "Tất cả";
+        let currentDailyStoryId = "BV01";
+        let currentDetailId = null;
+        let isSpeaking = false;
+        let compressedBase64Image = "";
+        let deferredInstallPrompt = null;
+
+        // Lắng nghe sự kiện cài đặt PWA trực tiếp trên Android / Chrome
+        window.addEventListener("beforeinstallprompt", (e) => {
+            e.preventDefault();
+            deferredInstallPrompt = e;
+            const lbl = document.getElementById("installAppBtnLabel");
+            if (lbl) lbl.textContent = "Cài đặt ngay lên màn hình chính (1 chạm)";
+        });
+
+        function triggerInstallOrGuide() {
+            if (deferredInstallPrompt) {
+                deferredInstallPrompt.prompt();
+                deferredInstallPrompt.userChoice.then(() => {
+                    deferredInstallPrompt = null;
+                });
+            } else {
+                openInstallGuideModal();
+            }
+        }
+
         function loadStateFromStorage() {
             try {
                 const savedUser = localStorage.getItem("dt_current_user");
@@ -1831,10 +1776,19 @@
         }
 
         function renderExamplesTab() {
-            const list = appState.posts.filter(p => p.loaiBai === "GuongSang" && p.trangThai === "DaDuyet");
+            const searchEl = document.getElementById("examplesSearchInput");
+            const kw = searchEl ? searchEl.value.toLowerCase().trim() : "";
+            const list = appState.posts.filter(p => {
+                if (p.loaiBai !== "GuongSang" || p.trangThai !== "DaDuyet") return false;
+                if (!kw) return true;
+                return p.tieuDe.toLowerCase().includes(kw) ||
+                       p.noiDung.toLowerCase().includes(kw) ||
+                       p.lienHeThucTe.toLowerCase().includes(kw) ||
+                       p.tacGia.toLowerCase().includes(kw);
+            });
             const container = document.getElementById("examplesList");
             if (list.length === 0) {
-                container.innerHTML = `<div class="ux-card rounded-2xl p-8 text-center text-xs" style="color: var(--ux-text-muted);">Chưa có bài viết gương sáng nào được đăng.</div>`;
+                container.innerHTML = `<div class="ux-card rounded-2xl p-8 text-center text-xs" style="color: var(--ux-text-muted);">Chưa có bài viết gương sáng nào phù hợp.</div>`;
                 return;
             }
             container.innerHTML = list.map(p => renderStoryCardHtml(p)).join("");
@@ -2549,41 +2503,6 @@
             showToast("Đã làm sạch bộ nhớ tạm và khôi phục dữ liệu chuẩn!");
         }
 
-        // Cửa sổ phụ: Cấu hình Google Sheets / Đổi mã PIN / Hướng dẫn cài đặt
-        function openSheetsConfigModal() {
-            document.getElementById("utilModalTitle").textContent = "Kết nối Google Sheets đồng bộ";
-            document.getElementById("utilModalBody").innerHTML = `
-                <p class="text-xs" style="color: var(--ux-text-muted);">Đường dẫn ứng dụng web Google Apps Script (đuôi <b>/exec</b>) đã được gắn sẵn để đồng bộ dữ liệu chung cho toàn thể 40 thành viên:</p>
-                <input type="url" id="sheetsUrlInput" value="${escapeHtml(appState.sheetsUrl)}" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3.5 py-2.5 text-xs rounded-xl border" style="background-color: var(--ux-surface-alt); border-color: var(--ux-border);">
-                <div class="flex flex-wrap justify-between gap-2 pt-2">
-                    <button onclick="testAndSyncSheetsNow()" class="px-3.5 py-2 rounded-xl border text-xs font-semibold" style="background-color: var(--ux-success-soft); border-color: var(--ux-success); color: var(--ux-success);">Kiểm tra kết nối & Đồng bộ ngay</button>
-                    <div class="flex gap-2">
-                        <button onclick="closeUtilityModal()" class="px-3.5 py-2 rounded-xl border text-xs font-semibold" style="border-color: var(--ux-border);">Đóng</button>
-                        <button onclick="saveSheetsUrl()" class="px-4 py-2 rounded-xl text-xs font-bold text-white" style="background-color: var(--ux-primary);">Lưu</button>
-                    </div>
-                </div>
-            `;
-            document.getElementById("utilityModal").classList.remove("hidden");
-        }
-
-        async function testAndSyncSheetsNow() {
-            const val = document.getElementById("sheetsUrlInput").value.trim();
-            if (val) {
-                appState.sheetsUrl = val;
-                localStorage.setItem("dt_sheets_url", val);
-            }
-            closeUtilityModal();
-            await syncDataFromGoogleSheets(false);
-        }
-
-        function saveSheetsUrl() {
-            const val = document.getElementById("sheetsUrlInput").value.trim() || DEFAULT_GAS_API_URL;
-            appState.sheetsUrl = val;
-            localStorage.setItem("dt_sheets_url", val);
-            applySettingsToUI();
-            closeUtilityModal();
-            syncDataFromGoogleSheets(false);
-        }
         // Cửa sổ phụ: Đổi mã PIN / Hướng dẫn cài đặt
         function openChangePinModal() {
             document.getElementById("utilModalTitle").textContent = "Đổi mã PIN đăng nhập";
@@ -2723,6 +2642,69 @@
             div.textContent = str;
             return div.innerHTML;
         }
+
+        // =========================================================================
+        // 15. NÚT VỀ ĐẦU TRANG, ĐÓNG CỬA SỔ PHÍM ESC & KHỞI CHẠY ỨNG DỤNG
+        // =========================================================================
+        function setupBackToTop() {
+            const btn = document.getElementById("backToTopBtn");
+            if (!btn) return;
+            window.addEventListener("scroll", () => {
+                if (window.scrollY > 280) {
+                    btn.classList.remove("opacity-0", "translate-y-4", "pointer-events-none");
+                } else {
+                    btn.classList.add("opacity-0", "translate-y-4", "pointer-events-none");
+                }
+            }, { passive: true });
+        }
+
+        function scrollToTopSmooth() {
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        function setupGlobalInteractions() {
+            // Đóng dropdown thông báo hoặc nút nổi khi bấm ra ngoài
+            document.addEventListener("click", (e) => {
+                const bellWrap = document.getElementById("notifBellWrapper");
+                const dropdown = document.getElementById("notifDropdown");
+                if (bellWrap && dropdown && !bellWrap.contains(e.target)) {
+                    dropdown.classList.remove("is-open");
+                }
+                const fab = document.getElementById("radialFab");
+                if (fab && !fab.contains(e.target)) {
+                    closeRadialFab();
+                }
+            });
+
+            // Hỗ trợ phím Escape để đóng nhanh mọi cửa sổ nổi
+            document.addEventListener("keydown", (e) => {
+                if (e.key === "Escape") {
+                    closeLoginModal();
+                    closeDetailModal();
+                    closeSubmitModal();
+                    closeApprovalModal();
+                    closeQrModal();
+                    closeQuoteCardModal();
+                    closeUtilityModal();
+                    closeRadialFab();
+                    const dd = document.getElementById("notifDropdown");
+                    if (dd) dd.classList.remove("is-open");
+                }
+            });
+        }
+
+        window.onload = function() {
+            loadStateFromStorage();
+            applySettingsToUI();
+            renderAll();
+            setupSwipeGestures();
+            setupPullToRefresh();
+            setupBackToTop();
+            setupGlobalInteractions();
+            checkUrlDeepLink();
+            // Tự động đồng bộ dữ liệu thực từ Google Sheets ngay khi mở ứng dụng
+            syncDataFromGoogleSheets(true);
+        };
     </script>
 </body>
 </html>

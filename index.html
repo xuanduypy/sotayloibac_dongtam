@@ -79,7 +79,6 @@
             --ux-beam-glow: rgba(245, 158, 11, 0.16);
         }
 
-        /* Tùy chỉnh tỷ lệ cỡ chữ cho người lớn tuổi / ca trực */
         html[data-fontsize="normal"] { --ux-font-scale: 1; }
         html[data-fontsize="large"] { --ux-font-scale: 1.15; }
         html[data-fontsize="xlarge"] { --ux-font-scale: 1.3; }
@@ -206,11 +205,38 @@
             transform: rotate(45deg);
         }
 
-        /* Ẩn thanh cuộn ngang */
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-        /* Tắt toàn bộ chuyển động nếu người dùng bật Giảm chuyển động */
+        /* =====================================================================
+           6. SPOTLIGHT TOUR HƯỚNG DẪN TƯƠNG TÁC LẦN ĐẦU
+        ====================================================================== */
+        .ux-tour-highlight {
+            position: relative !important;
+            z-index: 65 !important;
+            box-shadow: 0 0 0 4px #f59e0b, 0 0 0 9999px rgba(0, 0, 0, 0.72) !important;
+            border-radius: 1rem !important;
+            transition: box-shadow 0.3s ease;
+        }
+
+        /* =====================================================================
+           7. DÒNG CHỮ CHẠY KHẨU HIỆU CÔNG TY (MARQUEE TICKER)
+        ====================================================================== */
+        .ux-marquee-track {
+            display: inline-flex;
+            white-space: nowrap;
+            padding-left: 100%;
+            animation: uxMarqueeScroll 26s linear infinite;
+        }
+        .ux-marquee-wrap:hover .ux-marquee-track,
+        .ux-marquee-wrap:active .ux-marquee-track {
+            animation-play-state: paused;
+        }
+        @keyframes uxMarqueeScroll {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-100%); }
+        }
+
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after {
                 animation-duration: 0.01ms !important;
@@ -225,6 +251,17 @@
     <!-- Chỉ thị kéo xuống làm mới (Pull to Refresh) -->
     <div id="ptrIndicator" class="fixed top-14 left-1/2 -translate-x-1/2 z-40 px-4 py-1.5 rounded-full text-xs font-semibold shadow-lg transition-all duration-200 opacity-0 -translate-y-4 pointer-events-none" style="background-color: var(--ux-primary); color: #fff;">
         Đang đồng bộ dữ liệu mới nhất...
+    </div>
+
+    <!-- Cảnh báo thông minh khi người dùng quét mã QR mở bằng trình duyệt nội bộ Zalo -->
+    <div id="zaloWarningBanner" class="hidden border-b px-4 py-3 text-xs" style="background-color: #fef2f2; border-color: #fecaca; color: #991b1b;">
+        <div class="max-w-3xl mx-auto flex items-start justify-between gap-2.5">
+            <div class="space-y-1">
+                <div class="font-bold flex items-center gap-1.5">⚠️ Bạn đang mở bằng trình duyệt của Zalo</div>
+                <p class="leading-relaxed">Zalo chặn tính năng cài đặt ứng dụng. Hãy bấm biểu tượng <b>dấu ba chấm (⋮)</b> ở góc trên bên phải và chọn <b>“Mở bằng trình duyệt (Chrome / Safari)”</b> để cài đặt thành ứng dụng nhé!</p>
+            </div>
+            <button onclick="document.getElementById('zaloWarningBanner').classList.add('hidden')" class="p-1 font-bold opacity-70">✕</button>
+        </div>
     </div>
 
     <!-- Biểu ngữ mời cài đặt thành ứng dụng độc lập (Tự ẩn khi đã cài thành App) -->
@@ -260,7 +297,7 @@
             </div>
 
             <!-- Góc phải: Nút làm mới, Chuông thông báo (#074) & Nút Đăng nhập / Avatar -->
-            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <div id="headerAuthArea" class="flex items-center gap-1.5 sm:gap-2 shrink-0">
                 <!-- Nút làm mới dữ liệu nhanh -->
                 <button id="headerRefreshBtn" onclick="syncDataFromGoogleSheets(false)" title="Đồng bộ dữ liệu mới nhất" aria-label="Đồng bộ dữ liệu mới nhất" class="p-2.5 rounded-xl border transition active:scale-95" style="background-color: var(--ux-surface-alt); border-color: var(--ux-border);">
                     <svg id="headerRefreshIcon" class="w-5 h-5 transition-transform duration-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
@@ -279,9 +316,7 @@
                             <span class="font-bold text-xs uppercase tracking-wider" style="color: var(--ux-primary);">Bài đóng góp chờ phê duyệt</span>
                             <span id="notifCountText" class="text-xs font-semibold" style="color: var(--ux-text-muted);">0 bài</span>
                         </div>
-                        <div id="notifList" class="max-h-72 overflow-y-auto divide-y" style="border-color: var(--ux-border);">
-                            <!-- Render bằng JS -->
-                        </div>
+                        <div id="notifList" class="max-h-72 overflow-y-auto divide-y" style="border-color: var(--ux-border);"></div>
                         <div class="p-2.5 border-t text-center" style="border-color: var(--ux-border);">
                             <button onclick="openApprovalModal()" class="w-full py-2 rounded-xl text-xs font-semibold transition" style="background-color: var(--ux-primary-soft); color: var(--ux-primary);">
                                 Mở trình duyệt bài chi tiết
@@ -298,7 +333,8 @@
 
                 <!-- Ảnh đại diện Avatar (Khi đã đăng nhập) -->
                 <button id="headerAvatarBtn" onclick="switchTab('profile')" aria-label="Hồ sơ cá nhân và cài đặt" class="hidden relative flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-full border transition active:scale-95" style="background-color: var(--ux-surface-alt); border-color: var(--ux-border);">
-                    <div class="relative w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs text-white" style="background: linear-gradient(135deg, #881337, #b45309);">
+                    <div class="relative w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs text-white overflow-hidden" style="background: linear-gradient(135deg, #881337, #b45309);">
+                        <img id="headerAvatarImg" src="" alt="" class="hidden w-full h-full object-cover">
                         <span id="avatarInitial">D</span>
                         <span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-slate-900"></span>
                     </div>
@@ -307,25 +343,6 @@
             </div>
         </div>
     </header>
-
-    <!-- Biểu ngữ tự động mời cài đặt ứng dụng lên màn hình chính (PWA Install Banner) -->
-    <div id="pwaInstallBanner" class="hidden border-b" style="background-color: var(--ux-accent-soft); border-color: var(--ux-border);">
-        <div class="max-w-3xl mx-auto px-4 py-2.5 flex items-center justify-between gap-2.5">
-            <div class="flex items-center gap-2.5 min-w-0">
-                <span class="text-lg shrink-0">📲</span>
-                <div class="min-w-0">
-                    <div class="text-xs font-bold truncate" style="color: var(--ux-text);">Cài Sổ Tay Lời Bác Dạy thành ứng dụng</div>
-                    <div id="pwaBannerSubtext" class="text-[11px] truncate" style="color: var(--ux-text-muted);">Mở nhanh 1 chạm trên màn hình chính, đọc cả khi sóng yếu</div>
-                </div>
-            </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-                <button id="pwaBannerActionBtn" onclick="triggerInstallOrGuide()" class="px-3 py-1.5 rounded-xl text-xs font-bold text-white shadow-sm active:scale-95 transition" style="background-color: var(--ux-primary);">
-                    Cài đặt ngay
-                </button>
-                <button onclick="dismissInstallBanner()" aria-label="Đóng gợi ý cài đặt" class="p-1.5 rounded-lg text-xs font-bold opacity-70 hover:opacity-100">✕</button>
-            </div>
-        </div>
-    </div>
 
     <!-- =====================================================================
          NỘI DUNG CHÍNH 4 TAB (TRANG CHỦ - GƯƠNG SÁNG - XẾP HẠNG - CÁ NHÂN)
@@ -343,9 +360,20 @@
                     </span>
                     <span class="text-[11px] font-medium" style="color: var(--ux-text-muted);">Ghim chung toàn Chi bộ</span>
                 </div>
-                <div id="dailyHeroContent" class="relative z-10 space-y-3">
-                    <!-- Render tự động bài ghim theo ngày -->
+                <div id="dailyHeroContent" class="relative z-10 space-y-3"></div>
+            </div>
+
+            <!-- Dòng chữ chạy khẩu hiệu của Công ty & Chi bộ -->
+            <div id="companySloganBanner" class="ux-card rounded-xl px-3 py-2 flex items-center gap-2.5 overflow-hidden shadow-sm">
+                <span class="px-2 py-0.5 rounded-lg text-[10px] font-extrabold uppercase tracking-wider shrink-0 text-white" style="background-color: var(--ux-primary);">Khẩu hiệu</span>
+                <div class="ux-marquee-wrap flex-1 overflow-hidden relative">
+                    <div id="companySloganTrack" class="ux-marquee-track text-xs font-semibold" style="color: var(--ux-accent);">
+                        💧 Đoàn kết – Kỷ cương – Trách nhiệm – An toàn – Tiết kiệm • Công ty Cổ phần Nhà máy Nước Đồng Tâm quyết tâm đảm bảo nguồn nước sạch an toàn, liên tục phục vụ nhân dân!
+                    </div>
                 </div>
+                <button id="quickEditSloganBtn" onclick="openSloganEditModal()" title="Chỉnh sửa khẩu hiệu chạy" aria-label="Chỉnh sửa khẩu hiệu chạy" class="hidden p-1.5 rounded-lg border shrink-0 transition active:scale-95" style="background-color: var(--ux-surface-alt); border-color: var(--ux-border); color: var(--ux-primary);">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+                </button>
             </div>
 
             <!-- Thanh tìm kiếm & Bộ lọc chủ đề -->
@@ -364,9 +392,7 @@
             </div>
 
             <!-- Danh sách kho câu chuyện về Bác -->
-            <div id="homeStoriesList" class="space-y-4">
-                <!-- Render bằng JS -->
-            </div>
+            <div id="homeStoriesList" class="space-y-4"></div>
         </section>
 
         <!-- ================= TAB 2: GƯƠNG SÁNG ĐỒNG TÂM ================= -->
@@ -374,7 +400,7 @@
             <div class="ux-card rounded-2xl p-4 flex items-center justify-between gap-3">
                 <div>
                     <h2 class="font-bold text-base">Người Đồng Tâm Làm Theo Lời Bác</h2>
-                    <p class="text-xs mt-0.5" style="color: var(--ux-text-muted);">Ghi nhận gương người tốt việc tốt, sáng kiến Kaizen trong ca trực và phục vụ khách hàng</p>
+                    <p class="text-xs mt-0.5" style="color: var(--ux-text-muted);">Ghi nhận gương người tốt việc tốt, sáng kiến trong ca trực và phục vụ khách hàng</p>
                 </div>
                 <button onclick="openSubmitModal('GuongSang')" class="px-3.5 py-2.5 rounded-xl text-xs font-semibold text-white shrink-0 shadow-sm active:scale-95 transition" style="background-color: var(--ux-primary);">
                     + Viết gương sáng
@@ -383,17 +409,14 @@
 
             <div class="relative">
                 <svg class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2" style="color: var(--ux-text-muted);" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-                <input type="text" id="examplesSearchInput" oninput="renderExamplesTab()" placeholder="Tìm gương sáng, sáng kiến Kaizen, tên đồng nghiệp..." class="w-full pl-10 pr-4 py-2.5 text-sm rounded-xl border focus:outline-none focus:ring-2" style="background-color: var(--ux-surface); border-color: var(--ux-border); --tw-ring-color: var(--ux-primary);">
+                <input type="text" id="examplesSearchInput" oninput="renderExamplesTab()" placeholder="Tìm gương sáng, tên đồng nghiệp, tổ bộ phận..." class="w-full pl-10 pr-4 py-2.5 text-sm rounded-xl border focus:outline-none focus:ring-2" style="background-color: var(--ux-surface); border-color: var(--ux-border); --tw-ring-color: var(--ux-primary);">
             </div>
 
-            <div id="examplesList" class="space-y-4">
-                <!-- Render bằng JS -->
-            </div>
+            <div id="examplesList" class="space-y-4"></div>
         </section>
 
         <!-- ================= TAB 3: BẢNG XẾP HẠNG THI ĐUA ================= -->
         <section id="tab-ranking" class="tab-view hidden space-y-5">
-            <!-- Bộ lọc kỳ thi đua -->
             <div class="ux-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
                 <div>
                     <h2 class="font-bold text-base">Bảng Vinh Danh & Thi Đua</h2>
@@ -405,15 +428,13 @@
                 </select>
             </div>
 
-            <!-- Top Bài Viết Truyền Cảm Hứng (Theo lượt thả tim) -->
+            <!-- Top Bài Viết Truyền Cảm Hứng -->
             <div class="ux-card rounded-2xl p-4 space-y-3">
                 <h3 class="font-bold text-sm flex items-center gap-2" style="color: var(--ux-primary);">
                     <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" clip-rule="evenodd"/></svg>
                     Top Bài Viết Truyền Cảm Hứng (Nhiều lượt thích nhất)
                 </h3>
-                <div id="topPostsRanking" class="space-y-2.5">
-                    <!-- Render bằng JS -->
-                </div>
+                <div id="topPostsRanking" class="space-y-2.5"></div>
             </div>
 
             <!-- Bảng Điểm Thi Đua Cá Nhân -->
@@ -425,13 +446,11 @@
                     </h3>
                     <span class="text-[11px]" style="color: var(--ux-text-muted);">+10đ duyệt bài • +2đ nhận tim</span>
                 </div>
-                <div id="userPointsRanking" class="divide-y" style="border-color: var(--ux-border);">
-                    <!-- Render bằng JS -->
-                </div>
+                <div id="userPointsRanking" class="divide-y" style="border-color: var(--ux-border);"></div>
             </div>
         </section>
 
-        <!-- ================= TAB 4: CÁ NHÂN & CÀI ĐẶT (4 THẺ BO TRÒN) ================= -->
+        <!-- ================= TAB 4: CÁ NHÂN & CÀI ĐẶT ================= -->
         <section id="tab-profile" class="tab-view hidden space-y-4">
             
             <!-- THẺ 1: ĐỊNH DANH & THÀNH TÍCH CÁ NHÂN -->
@@ -442,25 +461,30 @@
                     </div>
                     <div>
                         <h3 class="font-bold text-base">Bạn chưa đăng nhập</h3>
-                        <p class="text-xs mt-1" style="color: var(--ux-text-muted);">Đăng nhập để thả tim, gửi bài đóng góp, viết cảm nhận và tích điểm thi đua</p>
+                        <p class="text-xs mt-1" style="color: var(--ux-text-muted);">Đăng nhập hoặc tự đăng ký tài khoản để thả tim, gửi bài đóng góp, viết cảm nhận và tích điểm thi đua</p>
                     </div>
                     <button onclick="openLoginModal()" class="px-6 py-2.5 rounded-xl text-xs font-semibold text-white shadow-sm" style="background-color: var(--ux-primary);">
-                        Đăng nhập ngay
+                        Đăng nhập / Đăng ký
                     </button>
                 </div>
 
                 <div id="profileLoggedInView" class="hidden space-y-4">
-                    <div class="flex items-center gap-3.5">
-                        <div class="w-14 h-14 rounded-2xl flex items-center justify-center font-bold text-xl text-white shrink-0 shadow" style="background: linear-gradient(135deg, #881337, #b45309);">
-                            <span id="profAvatarLetter">D</span>
-                        </div>
-                        <div class="flex-1 min-w-0">
-                            <div class="flex items-center gap-2 flex-wrap">
-                                <h3 id="profFullName" class="font-bold text-base truncate">Huỳnh Xuân Duy</h3>
-                                <span id="profRoleBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold" style="background-color: var(--ux-primary-soft); color: var(--ux-primary);">Quản trị</span>
+                    <div class="flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3.5 min-w-0">
+                            <div onclick="openProfileEditModal()" title="Chạm để đổi ảnh đại diện & thông tin" class="relative w-14 h-14 rounded-2xl flex items-center justify-center font-bold text-xl text-white shrink-0 shadow cursor-pointer overflow-hidden" style="background: linear-gradient(135deg, #881337, #b45309);">
+                                <img id="profAvatarImg" src="" alt="Ảnh đại diện" class="hidden w-full h-full object-cover">
+                                <span id="profAvatarLetter">D</span>
+                                <span class="absolute bottom-0 inset-x-0 bg-black/55 text-[9px] text-center py-0.5 font-semibold">Sửa ảnh</span>
                             </div>
-                            <p id="profDept" class="text-xs mt-0.5" style="color: var(--ux-text-muted);">Tổ Vận hành • Mã NV: NV01</p>
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <h3 id="profFullName" class="font-bold text-base truncate">Huỳnh Xuân Duy</h3>
+                                    <span id="profRoleBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold" style="background-color: var(--ux-primary-soft); color: var(--ux-primary);">Quản trị</span>
+                                </div>
+                                <p id="profDept" class="text-xs mt-0.5" style="color: var(--ux-text-muted);">Tổ Vận hành • Mã NV: NV01</p>
+                            </div>
                         </div>
+                        <button onclick="openProfileEditModal()" class="px-3 py-1.5 rounded-xl border text-xs font-semibold shrink-0" style="background-color: var(--ux-surface-alt); border-color: var(--ux-border);">Sửa hồ sơ</button>
                     </div>
 
                     <!-- 3 ô thống kê ngang -->
@@ -477,6 +501,15 @@
                             <div id="statLikes" class="font-extrabold text-lg" style="color: var(--ux-success);">0</div>
                             <div class="text-[11px]" style="color: var(--ux-text-muted);">Lượt tim nhận</div>
                         </div>
+                    </div>
+
+                    <!-- Huy hiệu thi đua & Chuỗi chuyên cần -->
+                    <div class="pt-2 border-t space-y-2" style="border-color: var(--ux-border);">
+                        <div class="flex items-center justify-between text-xs">
+                            <span class="font-bold" style="color: var(--ux-text-muted);">Huy hiệu thi đua đạt được</span>
+                            <span id="streakCounterLabel" class="font-bold" style="color: var(--ux-accent);">🔥 Chuỗi 1 ngày đọc bài</span>
+                        </div>
+                        <div id="userBadgesList" class="grid grid-cols-2 gap-2"></div>
                     </div>
                 </div>
             </div>
@@ -497,6 +530,34 @@
                     </div>
                     <span id="adminPendingPill" class="px-2.5 py-1 rounded-full bg-red-600 text-white text-xs font-bold">0</span>
                 </button>
+
+                <!-- Quản lý phân quyền thành viên (Chỉ hiện với Admin) -->
+                <button id="btnManageMembers" onclick="openMemberRolesModal()" class="hidden w-full p-3.5 rounded-xl border flex items-center justify-between text-left transition hover:opacity-90" style="background-color: var(--ux-surface-alt); border-color: var(--ux-border);">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-xl flex items-center justify-center" style="background-color: var(--ux-accent-soft); color: var(--ux-accent);">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                        </div>
+                        <div>
+                            <div class="font-semibold text-sm">Phân quyền thành viên & Chi ủy</div>
+                            <div class="text-xs" style="color: var(--ux-text-muted);">Cấp hoặc điều chỉnh quyền Bí thư, Phó Bí thư trực tiếp</div>
+                        </div>
+                    </div>
+                    <span class="text-xs font-bold" style="color: var(--ux-primary);">Quản lý ›</span>
+                </button>
+
+                <!-- Cài đặt khẩu hiệu chữ chạy (Admin / Bí thư / Phó Bí thư) -->
+                <button onclick="openSloganEditModal()" class="w-full p-3.5 rounded-xl border flex items-center justify-between text-left transition hover:opacity-90" style="background-color: var(--ux-surface-alt); border-color: var(--ux-border);">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-xl flex items-center justify-center" style="background-color: var(--ux-primary-soft); color: var(--ux-primary);">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"/></svg>
+                        </div>
+                        <div>
+                            <div class="font-semibold text-sm">Khẩu hiệu chạy trang chủ</div>
+                            <div class="text-xs" style="color: var(--ux-text-muted);">Thêm hoặc chỉnh sửa dòng chữ chạy dưới bài ghim hằng ngày</div>
+                        </div>
+                    </div>
+                    <span class="text-xs font-bold" style="color: var(--ux-primary);">Chỉnh sửa ›</span>
+                </button>
             </div>
 
             <!-- THẺ PHỤ: THEO DÕI TRẠNG THÁI BÀI ĐÃ GỬI CỦA CÁ NHÂN -->
@@ -505,22 +566,17 @@
                     <h3 class="text-xs font-bold uppercase tracking-wider" style="color: var(--ux-text-muted);">Bài đóng góp của tôi</h3>
                     <span id="mySubmissionsCount" class="text-xs font-semibold" style="color: var(--ux-primary);">0 bài</span>
                 </div>
-                <div id="mySubmissionsList" class="space-y-2 max-h-56 overflow-y-auto">
-                    <!-- Render danh sách bài cá nhân đã gửi & trạng thái duyệt -->
-                </div>
+                <div id="mySubmissionsList" class="space-y-2 max-h-56 overflow-y-auto"></div>
             </div>
 
             <!-- THẺ 3: TÙY CHỈNH TRẢI NGHIỆM ĐỌC & NGHE -->
             <div class="ux-card rounded-2xl p-4 space-y-4">
                 <h3 class="text-xs font-bold uppercase tracking-wider" style="color: var(--ux-text-muted);">Tùy chỉnh trải nghiệm đọc & nghe</h3>
 
-                <!-- Cỡ chữ đọc bài -->
                 <div class="space-y-2">
-                    <div class="flex items-center justify-between">
-                        <div>
-                            <div class="font-semibold text-sm">Cỡ chữ đọc bài</div>
-                            <div class="text-xs" style="color: var(--ux-text-muted);">Điều chỉnh chữ to rõ giúp đọc thoải mái trong ca trực</div>
-                        </div>
+                    <div>
+                        <div class="font-semibold text-sm">Cỡ chữ đọc bài</div>
+                        <div class="text-xs" style="color: var(--ux-text-muted);">Điều chỉnh chữ to rõ giúp đọc thoải mái trong ca trực</div>
                     </div>
                     <div class="grid grid-cols-3 gap-2">
                         <button onclick="setFontSize('normal')" data-fs="normal" class="fs-btn py-2 rounded-xl text-xs font-semibold border transition">Vừa</button>
@@ -529,7 +585,6 @@
                     </div>
                 </div>
 
-                <!-- Nút gạt Chế độ ban đêm -->
                 <div class="flex items-center justify-between pt-2 border-t" style="border-color: var(--ux-border);">
                     <div>
                         <div class="font-semibold text-sm">Giao diện nền tối (Ban đêm)</div>
@@ -540,7 +595,6 @@
                     </button>
                 </div>
 
-                <!-- Nút gạt Tự động đọc thành tiếng -->
                 <div class="flex items-center justify-between pt-2 border-t" style="border-color: var(--ux-border);">
                     <div>
                         <div class="font-semibold text-sm">Tự động đọc thành tiếng</div>
@@ -551,7 +605,6 @@
                     </button>
                 </div>
 
-                <!-- Nút gạt Lưu bài đọc ngoại tuyến -->
                 <div class="flex items-center justify-between pt-2 border-t" style="border-color: var(--ux-border);">
                     <div>
                         <div class="font-semibold text-sm">Lưu bài đọc ngoại tuyến</div>
@@ -563,11 +616,10 @@
                 </div>
             </div>
 
-            <!-- THẺ 4: BẢO MẬT, DUNG LƯỢNG & CÀI ĐẶT ỨNG DỤNG -->
+            <!-- THẺ 4: DUNG LƯỢNG, BẢO MẬT & CÀI ĐẶT ỨNG DỤNG -->
             <div class="ux-card rounded-2xl p-4 space-y-3">
                 <h3 class="text-xs font-bold uppercase tracking-wider" style="color: var(--ux-text-muted);">Dung lượng, Bảo mật & Cài đặt ứng dụng</h3>
 
-                <!-- Thông tin dung lượng bộ nhớ tạm -->
                 <div class="p-3 rounded-xl border flex items-center justify-between gap-2" style="background-color: var(--ux-surface-alt); border-color: var(--ux-border);">
                     <div>
                         <div class="font-semibold text-xs">Dung lượng bộ nhớ tạm đang dùng</div>
@@ -578,19 +630,21 @@
                     </button>
                 </div>
 
-                <!-- Hướng dẫn cài đặt lên màn hình chính -->
                 <button id="installAppBtn" onclick="triggerInstallOrGuide()" class="w-full py-2.5 px-3.5 rounded-xl border flex items-center justify-between text-left text-sm font-medium transition hover:opacity-85" style="border-color: var(--ux-border);">
                     <span id="installAppBtnLabel">Cài đặt ứng dụng lên màn hình chính</span>
                     <svg class="w-4 h-4" style="color: var(--ux-text-muted);" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
                 </button>
 
-                <!-- Đổi mã PIN (Chỉ hiện khi đã đăng nhập) -->
-                <button id="btnChangePin" onclick="openChangePinModal()" class="hidden w-full py-2.5 px-3.5 rounded-xl border flex items-center justify-between text-left text-sm font-medium transition hover:opacity-85" style="border-color: var(--ux-border);">
+                <button onclick="startGuidedTour(true)" class="w-full py-2.5 px-3.5 rounded-xl border flex items-center justify-between text-left text-sm font-medium transition hover:opacity-85" style="border-color: var(--ux-border);">
+                    <span>Xem lại hướng dẫn sử dụng ứng dụng</span>
+                    <span class="text-xs font-bold" style="color: var(--ux-primary);">Bắt đầu ›</span>
+                </button>
+
+                <button id="btnChangePin" onclick="openChangePinModal(false)" class="hidden w-full py-2.5 px-3.5 rounded-xl border flex items-center justify-between text-left text-sm font-medium transition hover:opacity-85" style="border-color: var(--ux-border);">
                     <span>Đổi mã PIN đăng nhập</span>
                     <svg class="w-4 h-4" style="color: var(--ux-text-muted);" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
                 </button>
 
-                <!-- Đăng xuất tài khoản -->
                 <button id="btnLogout" onclick="logoutUser()" class="hidden w-full py-2.5 px-3.5 rounded-xl text-center text-sm font-semibold transition" style="background-color: var(--ux-danger-soft); color: var(--ux-danger);">
                     Đăng xuất tài khoản
                 </button>
@@ -599,18 +653,13 @@
 
     </main>
 
-    <!-- =====================================================================
-         NÚT VỀ ĐẦU TRANG (BACK TO TOP - TỰ HIỆN KHI LƯỚT XUỐNG DƯỚI)
-    ====================================================================== -->
+    <!-- NÚT VỀ ĐẦU TRANG (BACK TO TOP) -->
     <button id="backToTopBtn" onclick="scrollToTopSmooth()" aria-label="Cuộn về đầu trang" title="Về đầu trang" class="fixed bottom-20 left-4 z-30 w-11 h-11 rounded-full border shadow-lg flex items-center justify-center transition-all duration-300 opacity-0 translate-y-4 pointer-events-none active:scale-90" style="background-color: var(--ux-surface); border-color: var(--ux-border); color: var(--ux-primary);">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/></svg>
     </button>
 
-    <!-- =====================================================================
-         NÚT THAO TÁC NỔI DẠNG TỎA TRÒN (#011 - RADIAL FLOATING BUTTON)
-    ====================================================================== -->
+    <!-- NÚT THAO TÁC NỔI DẠNG TỎA TRÒN (#011) -->
     <div id="radialFab" class="u011-container fixed bottom-20 right-4 z-30 flex flex-col items-end gap-2.5">
-        <!-- Các lựa chọn bung ra -->
         <button onclick="closeRadialFab(); openSubmitModal('LoiBacDay')" class="u011-menu-item px-4 py-2.5 rounded-full shadow-lg border text-xs font-semibold flex items-center gap-2" style="background-color: var(--ux-surface); border-color: var(--ux-border);">
             <span>Gửi câu chuyện về Bác</span>
             <span class="w-7 h-7 rounded-full flex items-center justify-center text-white" style="background-color: var(--ux-primary);">📖</span>
@@ -624,16 +673,13 @@
             <span class="w-7 h-7 rounded-full flex items-center justify-center text-white bg-emerald-600">📱</span>
         </button>
 
-        <!-- Nút tròn chính -->
         <button onclick="toggleRadialFab()" aria-label="Mở nhanh tính năng đóng góp" aria-expanded="false" id="radialMainBtn" class="w-14 h-14 rounded-full text-white shadow-xl flex items-center justify-center active:scale-95 transition" style="background: linear-gradient(135deg, #881337, #b45309);">
             <svg class="u011-main-icon w-7 h-7 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
         </button>
     </div>
 
-    <!-- =====================================================================
-         THANH ĐIỀU HƯỚNG ĐÁY (BOTTOM NAVIGATION BAR - 4 TAB CỐ ĐỊNH)
-    ====================================================================== -->
-    <nav aria-label="Điều hướng chính" class="fixed bottom-0 inset-x-0 z-30 border-t backdrop-blur-md" style="background-color: color-mix(in srgb, var(--ux-surface) 95%, transparent); border-color: var(--ux-border); padding-bottom: env(safe-area-inset-bottom);">
+    <!-- THANH ĐIỀU HƯỚNG ĐÁY (BOTTOM NAVIGATION BAR) -->
+    <nav id="bottomNavBar" aria-label="Điều hướng chính" class="fixed bottom-0 inset-x-0 z-30 border-t backdrop-blur-md" style="background-color: color-mix(in srgb, var(--ux-surface) 95%, transparent); border-color: var(--ux-border); padding-bottom: env(safe-area-inset-bottom);">
         <div class="max-w-3xl mx-auto grid grid-cols-4 h-16">
             <button onclick="switchTab('home')" data-nav="home" class="nav-tab flex flex-col items-center justify-center gap-1 text-[11px] font-bold transition" style="color: var(--ux-primary);">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
@@ -655,21 +701,25 @@
     </nav>
 
     <!-- =====================================================================
-         CỬA SỔ 1: MÀN HÌNH ĐĂNG NHẬP THÔNG MINH (#244 + DÙNG THỬ 1 CHẠM)
+         CỬA SỔ 1: MÀN HÌNH ĐĂNG NHẬP & ĐĂNG KÝ TỰ ĐỘNG QUA EMAIL (#244)
     ====================================================================== -->
     <div id="loginModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="ux-card w-full max-w-md rounded-2xl p-5 sm:p-6 shadow-2xl space-y-4">
+        <div class="ux-card w-full max-w-md rounded-2xl p-5 sm:p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
             <div class="flex items-start justify-between">
                 <div>
-                    <h2 class="font-bold text-lg">Đăng nhập</h2>
-                    <p class="text-xs mt-0.5" style="color: var(--ux-text-muted);">Nhập thông tin tài khoản của bạn để tiếp tục</p>
+                    <h2 id="authModalHeading" class="font-bold text-lg">Đăng nhập</h2>
+                    <p id="authModalSubheading" class="text-xs mt-0.5" style="color: var(--ux-text-muted);">Nhập thông tin tài khoản của bạn để tiếp tục</p>
                 </div>
-                <button onclick="closeLoginModal()" aria-label="Đóng cửa sổ đăng nhập" class="p-1.5 rounded-lg hover:opacity-75">
+                <button onclick="closeLoginModal()" aria-label="Đóng cửa sổ tài khoản" class="p-1.5 rounded-lg hover:opacity-75">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
                 </button>
             </div>
 
-            <!-- Khung tóm tắt lỗi trượt mở mượt (#244) -->
+            <div class="grid grid-cols-2 p-1 rounded-xl border" style="background-color: var(--ux-surface-alt); border-color: var(--ux-border);">
+                <button type="button" id="authTabLogin" onclick="switchAuthMode('login')" class="py-2 rounded-lg text-xs font-bold text-white transition" style="background-color: var(--ux-primary);">Đăng nhập</button>
+                <button type="button" id="authTabRegister" onclick="switchAuthMode('register')" class="py-2 rounded-lg text-xs font-semibold transition" style="color: var(--ux-text-muted);">Đăng ký mới</button>
+            </div>
+
             <div id="loginErrorSummary" role="alert" aria-live="assertive" class="u244-expand">
                 <div class="u244-expand-inner">
                     <div class="p-3 rounded-xl border text-xs space-y-1.5" style="background-color: var(--ux-danger-soft); border-color: var(--ux-danger); color: var(--ux-danger);">
@@ -679,8 +729,8 @@
                 </div>
             </div>
 
+            <!-- FORM A: ĐĂNG NHẬP -->
             <form id="loginForm" onsubmit="handleLoginSubmit(event)" novalidate class="space-y-3.5">
-                <!-- Trường 1: Mã nhân viên / Số điện thoại -->
                 <div>
                     <label for="loginIdInput" class="block text-xs font-semibold mb-1">Mã nhân viên / Số điện thoại</label>
                     <div class="relative">
@@ -696,7 +746,6 @@
                     </div>
                 </div>
 
-                <!-- Trường 2: Mã PIN 4 số -->
                 <div>
                     <label for="loginPinInput" class="block text-xs font-semibold mb-1">Mã PIN 4 số</label>
                     <div class="relative">
@@ -719,82 +768,153 @@
                     Đăng nhập
                 </button>
             </form>
+
+            <!-- FORM B: ĐĂNG KÝ TÀI KHOẢN & NHẬN MÃ KÍCH HOẠT OTP QUA EMAIL -->
+            <form id="registerForm" onsubmit="handleRegisterSubmit(event)" class="hidden space-y-3">
+                <div id="regStep1Fields" class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-semibold mb-1">Họ và tên đầy đủ *</label>
+                        <input type="text" id="regFullName" required placeholder="Ví dụ: Nguyễn Văn An" class="w-full px-3.5 py-2 text-sm rounded-xl border" style="background-color: var(--ux-surface-alt); border-color: var(--ux-border);">
+                    </div>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block text-xs font-semibold mb-1">Mã NV / SĐT *</label>
+                            <input type="text" id="regMaNV" required placeholder="VD: NV15" class="w-full px-3.5 py-2 text-sm rounded-xl border" style="background-color: var(--ux-surface-alt); border-color: var(--ux-border);">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold mb-1">Tổ / Bộ phận *</label>
+                            <select id="regDept" class="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border" style="background-color: var(--ux-surface-alt); border-color: var(--ux-border);">
+                                <option value="Tổ Vận hành">Tổ Vận hành</option>
+                                <option value="Tổ Bảo trì - Kỹ thuật">Tổ Bảo trì - Kỹ thuật</option>
+                                <option value="Trạm Bơm">Trạm Bơm</option>
+                                <option value="Phòng Hóa nghiệm">Phòng Hóa nghiệm</option>
+                                <option value="Hành chính - Khách hàng">Hành chính - Khách hàng</option>
+                                <option value="Ban Giám đốc / Chi ủy">Ban Giám đốc / Chi ủy</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold mb-1">Email nhận mã kích hoạt tự động *</label>
+                        <input type="email" id="regEmail" required placeholder="tenban@gmail.com" class="w-full px-3.5 py-2 text-sm rounded-xl border" style="background-color: var(--ux-surface-alt); border-color: var(--ux-border);">
+                    </div>
+                    <button type="submit" id="regSendOtpBtn" class="w-full py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white shadow-sm" style="background-color: var(--ux-primary);">
+                        Gửi mã kích hoạt 6 số về Email
+                    </button>
+                </div>
+
+                <!-- Bước 2: Nhập mã OTP 6 số nhận trong Email -->
+                <div id="regStep2Otp" class="hidden space-y-3 p-3.5 rounded-xl border" style="background-color: var(--ux-surface-alt); border-color: var(--ux-border);">
+                    <p id="otpSentNotice" class="text-xs font-medium" style="color: var(--ux-success);"></p>
+                    <div>
+                        <label class="block text-xs font-semibold mb-1">Nhập mã xác nhận 6 số trong Email</label>
+                        <input type="text" id="regOtpInput" maxlength="6" inputmode="numeric" placeholder="000000" class="w-full px-3.5 py-2.5 text-center text-base font-bold tracking-widest rounded-xl border" style="background-color: var(--ux-surface); border-color: var(--ux-border);">
+                    </div>
+                    <button type="button" id="regVerifyBtn" onclick="handleVerifyOtp()" class="w-full py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white shadow-sm" style="background-color: var(--ux-success);">
+                        Hoàn tất kích hoạt & Vào ứng dụng
+                    </button>
+                </div>
+            </form>
         </div>
     </div>
 
     <!-- =====================================================================
-         CỬA SỔ 2: XEM CHI TIẾT, TRÌNH CHIẾU PHÒNG HỌP, VUỐT LẬT TRANG & CẢM NHẬN
+         LỚP HƯỚNG DẪN TƯƠNG TÁC LẦN ĐẦU (SPOTLIGHT TOUR COACH MARK)
     ====================================================================== -->
-    <div id="detailModal" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-sm flex items-center justify-center p-0 sm:p-4">
-        <div id="swipeContainer" class="ux-card w-full max-w-3xl h-full sm:h-auto sm:max-h-[92vh] sm:rounded-2xl flex flex-col overflow-hidden">
-            <!-- Thanh điều khiển trên cùng -->
+    <div id="tourCoachBox" class="fixed inset-x-4 bottom-24 z-[70] hidden max-w-md mx-auto">
+        <div class="ux-card rounded-2xl p-4 sm:p-5 shadow-2xl border-2 space-y-3" style="border-color: #f59e0b;">
+            <div class="flex items-center justify-between">
+                <span id="tourStepBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold" style="background-color: var(--ux-accent-soft); color: var(--ux-accent);">Hướng dẫn 1 / 5</span>
+                <button onclick="endGuidedTour()" class="text-xs font-semibold opacity-70 hover:opacity-100">Bỏ qua</button>
+            </div>
+            <h4 id="tourStepTitle" class="font-bold text-sm sm:text-base">Lời Bác Dạy Hôm Nay</h4>
+            <p id="tourStepDesc" class="text-xs sm:text-sm leading-relaxed" style="color: var(--ux-text-muted);"></p>
+            <div class="flex items-center justify-between pt-1">
+                <button id="tourPrevBtn" onclick="stepGuidedTour(-1)" class="px-3.5 py-2 rounded-xl border text-xs font-semibold" style="border-color: var(--ux-border);">‹ Quay lại</button>
+                <button id="tourNextBtn" onclick="stepGuidedTour(1)" class="px-4 py-2 rounded-xl text-xs font-bold text-white shadow-sm" style="background-color: var(--ux-primary);">Tiếp theo ›</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         CỬA SỔ 2: XEM CHI TIẾT BÀI VIẾT, NGHE AUDIO, VUỐT LẬT TRANG & CẢM NHẬN
+    ====================================================================== -->
+    <div id="detailModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
+        <div id="swipeContainer" class="ux-card w-full max-w-2xl max-h-[92vh] rounded-2xl flex flex-col overflow-hidden shadow-2xl">
+            <!-- Thanh công cụ đọc & nghe trên cùng -->
             <div class="px-4 py-3 border-b flex items-center justify-between gap-2 shrink-0" style="background-color: var(--ux-surface-alt); border-color: var(--ux-border);">
-                <div class="flex items-center gap-2">
-                    <button onclick="navigateStory(-1)" aria-label="Bài trước" class="p-2 rounded-xl border text-xs font-semibold" style="background-color: var(--ux-surface); border-color: var(--ux-border);">‹ Trước</button>
-                    <button onclick="navigateStory(1)" aria-label="Bài tiếp theo" class="p-2 rounded-xl border text-xs font-semibold" style="background-color: var(--ux-surface); border-color: var(--ux-border);">Tiếp ›</button>
-                </div>
                 <div class="flex items-center gap-1.5">
-                    <!-- Nút nghe đọc thành tiếng -->
-                    <button id="speechBtn" onclick="toggleSpeech()" class="px-3 py-2 rounded-xl text-xs font-semibold text-white flex items-center gap-1.5 shadow-sm" style="background-color: var(--ux-accent);">
+                    <button id="speechBtn" onclick="toggleSpeech()" class="px-3 py-1.5 rounded-xl text-xs font-bold text-white flex items-center gap-1 shadow-sm active:scale-95 transition" style="background-color: var(--ux-primary);">
                         <span>🔊 Nghe đọc</span>
                     </button>
-                    <!-- Tốc độ đọc -->
-                    <button id="speechRateBtn" onclick="cycleSpeechRate()" title="Đổi tốc độ đọc" class="px-2 py-2 rounded-xl border text-xs font-semibold" style="background-color: var(--ux-surface); border-color: var(--ux-border);">1.0x</button>
-                    <!-- Phóng to chữ trình chiếu -->
-                    <button onclick="cycleFontSize()" title="Đổi cỡ chữ trình chiếu" class="px-2.5 py-2 rounded-xl border text-xs font-bold" style="background-color: var(--ux-surface); border-color: var(--ux-border);">Cỡ chữ</button>
-                    <button onclick="closeDetailModal()" aria-label="Đóng" class="p-2 rounded-xl border" style="background-color: var(--ux-surface); border-color: var(--ux-border);">✕</button>
+                    <button id="speechRateBtn" onclick="cycleSpeechRate()" title="Đổi tốc độ đọc" class="px-2.5 py-1.5 rounded-xl border text-xs font-bold" style="background-color: var(--ux-surface); border-color: var(--ux-border);">1.0x</button>
+                    <button onclick="cycleFontSize()" title="Đổi cỡ chữ" class="px-2.5 py-1.5 rounded-xl border text-xs font-bold" style="background-color: var(--ux-surface); border-color: var(--ux-border);">Aa</button>
+                </div>
+                <div class="flex items-center gap-1">
+                    <button onclick="navigateStory(-1)" title="Bài trước" class="p-2 rounded-xl border text-xs font-bold" style="background-color: var(--ux-surface); border-color: var(--ux-border);">‹</button>
+                    <button onclick="navigateStory(1)" title="Bài tiếp theo" class="p-2 rounded-xl border text-xs font-bold" style="background-color: var(--ux-surface); border-color: var(--ux-border);">›</button>
+                    <button onclick="closeDetailModal()" aria-label="Đóng bài viết" class="p-2 rounded-xl hover:opacity-75 font-bold">✕</button>
                 </div>
             </div>
 
             <!-- Thân bài viết (hỗ trợ vuốt trái/phải) -->
-            <div id="detailScrollArea" class="flex-1 overflow-y-auto p-5 sm:p-7 space-y-5">
-                <div class="flex items-center justify-between gap-2 flex-wrap">
-                    <span id="detCategory" class="px-3 py-1 rounded-full text-xs font-bold" style="background-color: var(--ux-primary-soft); color: var(--ux-primary);">Chủ đề</span>
-                    <span id="detMeta" class="text-xs" style="color: var(--ux-text-muted);">Vuốt ngang để chuyển bài</span>
+            <div id="detailScrollArea" class="flex-1 overflow-y-auto p-5 sm:p-7 space-y-5 relative">
+                <!-- Thanh tiến trình đọc bài mảnh mai trên cùng -->
+                <div class="sticky -top-5 sm:-top-7 -mx-5 sm:-mx-7 h-1 bg-transparent z-10">
+                    <div id="readingProgressBar" class="h-full transition-all duration-150" style="width: 0%; background-color: var(--ux-primary);"></div>
                 </div>
 
-                <h2 id="detTitle" class="font-bold text-xl sm:text-2xl leading-snug"></h2>
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                    <span id="detCategory" class="px-3 py-1 rounded-full text-xs font-bold" style="background-color: var(--ux-primary-soft); color: var(--ux-primary);">Chủ đề</span>
+                    <span id="detMeta" class="text-xs" style="color: var(--ux-text-muted);">Tác giả • Ngày đăng</span>
+                </div>
+
+                <h2 id="detTitle" class="font-bold text-lg sm:text-xl leading-snug">Tiêu đề bài viết</h2>
 
                 <img id="detImage" src="" alt="Hình ảnh minh họa" class="hidden w-full max-h-72 object-cover rounded-2xl border" style="border-color: var(--ux-border);">
 
-                <blockquote id="detQuoteBox" class="p-4 rounded-2xl border-l-4 font-serif italic ux-scalable-quote" style="background-color: var(--ux-surface-alt); border-color: var(--ux-accent);">
-                    <p id="detQuote"></p>
-                </blockquote>
+                <!-- Khung trích dẫn lời Bác -->
+                <div id="detQuoteBox" class="p-4 rounded-2xl border-l-4 space-y-1.5" style="background-color: var(--ux-accent-soft); border-color: var(--ux-accent);">
+                    <div class="text-[11px] font-bold uppercase tracking-wider" style="color: var(--ux-accent);">Lời Bác Dạy</div>
+                    <p id="detQuote" class="font-serif italic ux-scalable-quote"></p>
+                </div>
 
+                <!-- Nội dung câu chuyện -->
                 <div class="space-y-1.5">
-                    <h4 class="text-xs font-bold uppercase tracking-wider" style="color: var(--ux-text-muted);">Nội dung câu chuyện</h4>
-                    <p id="detSummary" class="ux-scalable-text"></p>
+                    <div class="text-xs font-bold uppercase tracking-wider" style="color: var(--ux-text-muted);">Nội dung câu chuyện</div>
+                    <p id="detSummary" class="ux-scalable-text whitespace-pre-line"></p>
                 </div>
 
-                <div id="detLessonBox" class="p-4 rounded-2xl border space-y-1.5" style="background-color: var(--ux-primary-soft); border-color: color-mix(in srgb, var(--ux-primary) 25%, transparent);">
-                    <h4 class="text-xs font-bold uppercase tracking-wider" style="color: var(--ux-primary);">Liên hệ thực tế tại Nhà máy Nước Đồng Tâm</h4>
-                    <p id="detLesson" class="ux-scalable-text font-medium"></p>
+                <!-- Liên hệ thực tế tại Nhà máy Nước Đồng Tâm -->
+                <div id="detLessonBox" class="p-4 rounded-2xl border space-y-1.5" style="background-color: var(--ux-surface-alt); border-color: var(--ux-border);">
+                    <div class="text-xs font-bold uppercase tracking-wider" style="color: var(--ux-primary);">💧 Liên hệ thực tế tại Nhà máy Nước Đồng Tâm</div>
+                    <p id="detLesson" class="ux-scalable-text whitespace-pre-line"></p>
                 </div>
 
-                <!-- Thanh tương tác Thả tim, Mã QR, Thẻ ảnh, Chép gửi Zalo -->
-                <div class="pt-3 border-t flex flex-wrap items-center justify-between gap-2" style="border-color: var(--ux-border);">
-                    <button id="detLikeBtn" onclick="handleLikeCurrent()" class="px-4 py-2 rounded-xl border text-xs font-bold flex items-center gap-1.5 transition active:scale-95" style="background-color: var(--ux-surface-alt); border-color: var(--ux-border);">
+                <!-- Thanh tương tác: Thích, Tạo thẻ ảnh, QR, Chép gửi Zalo -->
+                <div class="pt-3 border-t flex flex-wrap items-center gap-2" style="border-color: var(--ux-border);">
+                    <button onclick="handleLikeCurrent()" class="px-4 py-2 rounded-xl border text-xs font-bold flex items-center gap-1.5 transition active:scale-95" style="background-color: var(--ux-surface-alt); border-color: var(--ux-border);">
                         <span id="detLikeIcon">🤍</span>
                         <span id="detLikeCount">0 Thích</span>
                     </button>
-
-                    <div class="flex flex-wrap items-center gap-2">
-                        <button onclick="openQrModal(currentDetailId)" class="px-3 py-2 rounded-xl border text-xs font-semibold" style="background-color: var(--ux-surface-alt); border-color: var(--ux-border);">Mã QR</button>
-                        <button onclick="openQuoteCardModal(currentDetailId)" class="px-3 py-2 rounded-xl border text-xs font-semibold" style="background-color: var(--ux-surface-alt); border-color: var(--ux-border);">Thẻ ảnh</button>
-                        <button onclick="copyPostForZalo(currentDetailId)" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-white" style="background-color: var(--ux-primary);">Chép gửi Zalo</button>
-                    </div>
+                    <button onclick="openQuoteCardModal(currentDetailId)" class="px-3.5 py-2 rounded-xl border text-xs font-semibold transition active:scale-95" style="background-color: var(--ux-surface-alt); border-color: var(--ux-border);">
+                        🖼️ Thẻ ảnh
+                    </button>
+                    <button onclick="openQrModal(currentDetailId)" class="px-3.5 py-2 rounded-xl border text-xs font-semibold transition active:scale-95" style="background-color: var(--ux-surface-alt); border-color: var(--ux-border);">
+                        📱 Mã QR
+                    </button>
+                    <button onclick="copyPostForZalo(currentDetailId)" class="px-3.5 py-2 rounded-xl text-xs font-bold text-white transition active:scale-95" style="background-color: var(--ux-primary);">
+                        📋 Chép gửi Zalo
+                    </button>
                 </div>
 
-                <!-- Khu vực Cảm nhận & Việc làm nhỏ của tôi (Thay thế hoàn toàn AI) -->
+                <!-- Góc cảm nhận & Hành động nhỏ của cá nhân -->
                 <div class="pt-4 border-t space-y-3" style="border-color: var(--ux-border);">
-                    <h4 class="font-bold text-sm">Cảm nhận & Việc làm nhỏ của tôi</h4>
+                    <h4 class="font-bold text-xs uppercase tracking-wider" style="color: var(--ux-text-muted);">Góc suy ngẫm & Việc làm nhỏ của đồng nghiệp</h4>
                     <form onsubmit="submitComment(event)" class="flex gap-2">
-                        <input type="text" id="commentInput" placeholder="Viết 1-2 câu cảm nhận hoặc cam kết hành động trong ca trực..." class="flex-1 px-3.5 py-2.5 text-xs sm:text-sm rounded-xl border focus:outline-none" style="background-color: var(--ux-surface-alt); border-color: var(--ux-border);">
-                        <button type="submit" class="px-4 py-2.5 rounded-xl text-xs font-bold text-white shrink-0" style="background-color: var(--ux-primary);">Gửi</button>
+                        <input type="text" id="commentInput" placeholder="Chia sẻ cảm nhận hoặc việc làm nhỏ trong ca trực..." class="flex-1 px-3.5 py-2 text-xs rounded-xl border focus:outline-none" style="background-color: var(--ux-surface-alt); border-color: var(--ux-border);">
+                        <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold text-white shrink-0" style="background-color: var(--ux-primary);">Gửi</button>
                     </form>
-                    <div id="detCommentsList" class="space-y-2">
-                        <!-- Render bình luận bằng JS -->
-                    </div>
+                    <div id="detCommentsList" class="space-y-2"></div>
                 </div>
             </div>
         </div>
@@ -814,7 +934,7 @@
                     <label class="block text-xs font-semibold mb-1">Phân loại bài viết</label>
                     <select id="subType" onchange="updateSubmitFormFields()" class="w-full px-3.5 py-2 text-sm rounded-xl border" style="background-color: var(--ux-surface-alt); border-color: var(--ux-border);">
                         <option value="LoiBacDay">Câu chuyện & Lời dạy của Bác</option>
-                        <option value="GuongSang">Người Đồng Tâm làm theo lời Bác (Gương sáng)</option>
+                        <option value="GuongSang">Gương sáng Đồng Tâm (Người tốt việc tốt)</option>
                     </select>
                 </div>
 
@@ -847,7 +967,6 @@
                     <textarea id="subLesson" required rows="2" placeholder="Áp dụng vào ca trực, tiết kiệm điện/hóa chất, phục vụ khách hàng..." class="w-full px-3.5 py-2 text-sm rounded-xl border" style="background-color: var(--ux-surface-alt); border-color: var(--ux-border);"></textarea>
                 </div>
 
-                <!-- Tải ảnh kèm tự động nén dung lượng -->
                 <div>
                     <label class="block text-xs font-semibold mb-1">Hình ảnh minh họa (Tự động nén nhẹ dưới 180KB)</label>
                     <input type="file" id="subImageFile" accept="image/*" onchange="handleImageCompression(event)" class="w-full text-xs">
@@ -875,9 +994,7 @@
                 </div>
                 <button onclick="closeApprovalModal()" class="p-1.5 rounded-lg hover:bg-white/20">✕</button>
             </div>
-            <div id="approvalListContainer" class="p-5 overflow-y-auto space-y-4">
-                <!-- Render bài chờ duyệt bằng JS -->
-            </div>
+            <div id="approvalListContainer" class="p-5 overflow-y-auto space-y-4"></div>
         </div>
     </div>
 
@@ -913,7 +1030,7 @@
     </div>
 
     <!-- =====================================================================
-         CỬA SỔ 7: CẤU HÌNH GOOGLE SHEETS / ĐỔI MÃ PIN / HƯỚNG DẪN CÀI APP
+         CỬA SỔ 7: CÀI ĐẶT / HỒ SƠ / PHÂN QUYỀN / ĐỔI MÃ PIN
     ====================================================================== -->
     <div id="utilityModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="ux-card w-full max-w-md rounded-2xl p-5 space-y-4 shadow-2xl">
@@ -921,9 +1038,7 @@
                 <h3 id="utilModalTitle" class="font-bold text-base">Cài đặt</h3>
                 <button onclick="closeUtilityModal()" class="p-1 rounded-lg">✕</button>
             </div>
-            <div id="utilModalBody" class="space-y-3 text-sm">
-                <!-- Nội dung động -->
-            </div>
+            <div id="utilModalBody" class="space-y-3 text-sm"></div>
         </div>
     </div>
 
@@ -934,20 +1049,17 @@
 
     <script>
         // =========================================================================
-        // 1. CẤU HÌNH KẾT NỐI MÁY CHỦ GOOGLE SHEETS & ĐƯỜNG LINK CHÍNH THỨC
+        // 1. CẤU HÌNH KẾT NỐI NỘI BỘ & DỮ LIỆU KHỞI TẠO (PHIÊN BẢN 2.0)
         // =========================================================================
-        const APP_PUBLIC_URL = "https://sotayloibacdongtam.vercel.app";
+        const APP_VERSION = "2.0.0";
         const GAS_API_URL = "https://script.google.com/macros/s/AKfycbzxO__eSZTeI-zkfq4nBSizZRHiONd20H4L05Z6zS1XY_287HWlP66T_3xBb18Nvu5a1A/exec";
+        const APP_PUBLIC_URL = "https://sotayloibacdongtam.vercel.app";
+        const DEFAULT_COMPANY_SLOGAN = "💧 Đoàn kết – Kỷ cương – Trách nhiệm – An toàn – Tiết kiệm • Công ty Cổ phần Nhà máy Nước Đồng Tâm quyết tâm đảm bảo nguồn nước sạch an toàn, liên tục phục vụ nhân dân!";
 
-        // =========================================================================
-        // 2. DỮ LIỆU MẪU CHUẨN & TRẠNG THÁI ỨNG DỤNG
-        // =========================================================================
         const INITIAL_USERS = [
-            { maNV: "NV01", hoTen: "Huỳnh Xuân Duy", boPhan: "Tổ Vận hành", quyenHan: "Admin", maPIN: "1234", trangThai: "HoatDong", diemTichLuy: 35 },
-            { maNV: "BT01", hoTen: "Nguyễn Văn Minh", boPhan: "Chi ủy / Ban Giám đốc", quyenHan: "BiThu", maPIN: "1234", trangThai: "HoatDong", diemTichLuy: 40 },
-            { maNV: "PBT01", hoTen: "Trần Thanh Hải", boPhan: "Chi ủy / Kỹ thuật", quyenHan: "PhoBiThu", maPIN: "1234", trangThai: "HoatDong", diemTichLuy: 30 },
-            { maNV: "NV02", hoTen: "Nguyễn Phú Việt Cường", boPhan: "Tổ Vận hành", quyenHan: "ThanhVien", maPIN: "1234", trangThai: "HoatDong", diemTichLuy: 28 },
-            { maNV: "NV03", hoTen: "Lê Thị Hồng Nhung", boPhan: "Hành chính - Khách hàng", quyenHan: "ThanhVien", maPIN: "1234", trangThai: "HoatDong", diemTichLuy: 22 }
+            { maNV: "NV01", hoTen: "Huỳnh Xuân Duy", boPhan: "Tổ Vận hành", quyenHan: "Admin", maPIN: "1234", trangThai: "HoatDong", diemTichLuy: 30, avatarUrl: "", chuoiNgayDoc: 3 },
+            { maNV: "BT01", hoTen: "Đồng chí Bí thư Chi bộ", boPhan: "Ban Chi ủy", quyenHan: "BiThu", maPIN: "1234", trangThai: "HoatDong", diemTichLuy: 45, avatarUrl: "", chuoiNgayDoc: 7 },
+            { maNV: "PBT01", hoTen: "Đồng chí Phó Bí thư", boPhan: "Ban Chi ủy", quyenHan: "PhoBiThu", maPIN: "1234", trangThai: "HoatDong", diemTichLuy: 40, avatarUrl: "", chuoiNgayDoc: 5 }
         ];
 
         const INITIAL_POSTS = [
@@ -955,107 +1067,85 @@
                 id: "BV01",
                 loaiBai: "LoiBacDay",
                 chuDe: "Tiết kiệm & Chống lãng phí",
-                tieuDe: "Chiếc phong bì dùng lại nhiều lần – Tiết kiệm từ những việc nhỏ nhất",
-                trichDan: "“Một chiếc phong bì tuy nhỏ, nhưng nếu biết tiết kiệm, nhiều cái cộng lại sẽ thành của cải lớn cho tập thể và đất nước.”",
-                noiDung: "Trong sinh hoạt và làm việc hằng ngày, Bác Hồ luôn trân trọng từng mẩu giấy, từng chiếc phong bì cũ còn sử dụng được. Với Bác, tiết kiệm không phải là keo kiệt mà là nâng niu công sức lao động và nguồn lực chung.",
-                lienHeThucTe: "Tại Nhà máy Nước Đồng Tâm, tiết kiệm bắt đầu từ việc sử dụng điện bơm và hóa chất đúng quy trình, in ấn hợp lý, quản lý vật tư phụ tùng chặt chẽ và kiểm soát thất thoát nước trên từng tuyến ống.",
+                tieuDe: "Tiết kiệm từng giọt nước, từng ký điện là yêu nước",
+                trichDan: "“Sản xuất mà không tiết kiệm thì khác nào gió vào nhà trống. Phải tiết kiệm sức lao động, tiết kiệm thì giờ, tiết kiệm tiền của của nhân dân, của nước nhà.”",
+                noiDung: "Sinh thời, Chủ tịch Hồ Chí Minh luôn nhắc nhở cán bộ, công nhân ở các nhà máy, xí nghiệp phải coi trọng từng đồng vốn, từng vật tư của tập thể như chính mồ hôi công sức của mình. Dù chỉ là một bóng đèn quên tắt hay một van nước rò rỉ nhỏ, nếu tích tụ lại sẽ gây lãng phí lớn cho xã hội.",
+                lienHeThucTe: "Tại Nhà máy Nước Đồng Tâm, mỗi cán bộ vận hành và bảo trì chủ động kiểm tra áp lực tuyến ống, tối ưu giờ chạy bơm cao điểm và giảm tỷ lệ thất thoát nước sạch chính là hành động thiết thực nhất học theo lời Bác.",
                 linkAnh: "",
-                tacGia: "Chi bộ NMN Đồng Tâm",
+                tacGia: "Ban Tuyên giáo Chi bộ",
                 maTacGia: "BT01",
-                ngayDang: "01/11/2026",
+                ngayDang: "20/11/2026",
                 trangThai: "DaDuyet",
-                nguoiDuyet: "Nguyễn Văn Minh",
-                likes: ["NV01", "NV02", "NV03"]
+                nguoiDuyet: "Bí thư Chi bộ",
+                likes: ["NV01", "BT01", "PBT01"]
             },
             {
                 id: "BV02",
                 loaiBai: "LoiBacDay",
                 chuDe: "Trách nhiệm & Kỹ thuật",
-                tieuDe: "Quý trọng thời gian và giữ vững kỷ luật trong công việc",
-                trichDan: "“Thời gian là vốn quý. Làm việc gì cũng phải có kế hoạch, đúng giờ, trách nhiệm và giữ chữ tín.”",
-                noiDung: "Bác Hồ luôn căn dặn cán bộ, công nhân viên làm việc khoa học, tránh chậm trễ, đùn đẩy hoặc làm qua loa đại khái gây ảnh hưởng đến tập thể.",
-                lienHeThucTe: "Trong ca trực vận hành nhà máy nước, ghi chép thông số chính xác, phát hiện sớm dấu hiệu bất thường và bàn giao ca rõ ràng giúp xử lý sự cố kịp thời, giữ dòng nước sạch liên tục, an toàn.",
+                tieuDe: "Giữ máy tốt, vận hành an toàn là kỷ luật hàng đầu",
+                trichDan: "“Mỗi người công nhân phải yêu quý máy móc như con, giữ gìn nhà xưởng như nhà của mình, làm việc có kỷ luật, có kỹ thuật.”",
+                noiDung: "Khi đến thăm các phân xưởng sản xuất, Bác Hồ thường ân cần hỏi thăm anh em công nhân về quy trình bảo dưỡng máy móc, vệ sinh công nghiệp và an toàn lao động. Bác căn dặn: máy móc là phương tiện giúp người lao động làm ra của cải, muốn sản xuất liên tục thì phải chăm sóc thiết bị chu đáo trước khi sự cố xảy ra.",
+                lienHeThucTe: "Tổ Vận hành và Tổ Bảo trì luôn tuân thủ nghiêm nhật ký giao ca, kiểm tra độ rung, nhiệt độ động cơ bơm và tủ điện định kỳ để đảm bảo nguồn nước sạch cấp cho nhân dân thông suốt 24/24.",
                 linkAnh: "",
-                tacGia: "Chi bộ NMN Đồng Tâm",
-                maTacGia: "PBT01",
-                ngayDang: "05/11/2026",
+                tacGia: "Huỳnh Xuân Duy",
+                maTacGia: "NV01",
+                ngayDang: "22/11/2026",
                 trangThai: "DaDuyet",
-                nguoiDuyet: "Nguyễn Văn Minh",
-                likes: ["NV01", "NV02"]
+                nguoiDuyet: "Bí thư Chi bộ",
+                likes: ["BT01", "PBT01"]
             },
             {
                 id: "BV03",
                 loaiBai: "LoiBacDay",
                 chuDe: "Đạo đức & Phục vụ",
-                tieuDe: "Phụng sự nhân dân – Đặt lợi ích chung lên trên hết",
+                tieuDe: "Việc gì lợi cho dân phải hết sức làm",
                 trichDan: "“Việc gì có lợi cho dân, ta phải hết sức làm. Việc gì có hại đến dân, ta phải hết sức tránh.”",
-                noiDung: "Đạo đức cách mạng theo lời Bác thể hiện ở tinh thần tận tụy phục vụ, lắng nghe tâm tư và giải quyết công việc thấu tình đạt lý.",
-                lienHeThucTe: "Mỗi cán bộ, nhân viên Nhà máy Nước Đồng Tâm giữ thái độ lịch sự, tận tâm khi tiếp nhận phản ánh khách hàng, phối hợp xử lý nhanh chóng và minh bạch trong từng khâu phục vụ.",
+                noiDung: "Trong thư gửi Ủy ban nhân dân các kỳ, tỉnh, huyện và làng, Bác Hồ đặt lợi ích và đời sống hằng ngày của nhân dân lên vị trí cao nhất. Mọi chủ trương, công việc của cơ quan, đơn vị đều phải lấy sự hài lòng và sức khỏe của người dân làm thước đo.",
+                lienHeThucTe: "Nước sạch gắn liền trực tiếp với sức khỏe của hàng vạn hộ dân. Mỗi mẫu kiểm nghiệm đạt chuẩn và thái độ tận tình khi giải quyết phản ánh của khách hàng đều thể hiện tinh thần phục vụ nhân dân của người lao động Đồng Tâm.",
                 linkAnh: "",
-                tacGia: "Chi bộ NMN Đồng Tâm",
-                maTacGia: "BT01",
-                ngayDang: "10/11/2026",
+                tacGia: "Phó Bí thư Chi bộ",
+                maTacGia: "PBT01",
+                ngayDang: "25/11/2026",
                 trangThai: "DaDuyet",
-                nguoiDuyet: "Trần Thanh Hải",
-                likes: ["NV01", "NV03"]
+                nguoiDuyet: "Bí thư Chi bộ",
+                likes: ["NV01"]
             },
             {
-                id: "BV04",
-                loaiBai: "LoiBacDay",
-                chuDe: "Tiết kiệm & Chống lãng phí",
-                tieuDe: "Tiết kiệm đúng cách – Không cắt giảm chất lượng và an toàn",
-                trichDan: "“Thực hành tiết kiệm phải đi đôi với nâng cao năng suất, bảo đảm chất lượng và an toàn lao động.”",
-                noiDung: "Bác nhấn mạnh tiết kiệm không đồng nghĩa với làm ẩu, cắt xén vật tư thiết yếu hay xem nhẹ an toàn của người lao động.",
-                lienHeThucTe: "Tối ưu hóa chi phí vận hành tại nhà máy nước phải luôn gắn với tiêu chuẩn chất lượng nước sạch, quy trình an toàn điện – hóa chất và bảo trì phòng ngừa định kỳ.",
-                linkAnh: "",
-                tacGia: "Chi bộ NMN Đồng Tâm",
-                maTacGia: "NV01",
-                ngayDang: "15/11/2026",
-                trangThai: "DaDuyet",
-                nguoiDuyet: "Nguyễn Văn Minh",
-                likes: ["NV02"]
-            },
-            {
-                id: "BV05",
+                id: "GS01",
                 loaiBai: "GuongSang",
-                chuDe: "Trách nhiệm & Kỹ thuật",
-                tieuDe: "Cải tiến thao tác lắp Coupling động cơ bằng ty ren an toàn, nhanh gọn",
+                chuDe: "Gương sáng Đồng Tâm",
+                tieuDe: "Phát hiện và xử lý kịp thời sự cố rò rỉ van xả khí trong ca đêm",
                 trichDan: "",
-                noiDung: "Đội ngũ kỹ thuật – vận hành chủ động cải tiến dụng cụ thao tác lắp Coupling động cơ thay cho phương pháp cũ, giúp giảm sức lao động, rút ngắn thời gian bảo trì và tăng an toàn thiết bị.",
-                lienHeThucTe: "Lan tỏa tinh thần sáng kiến Kaizen thiết thực trong từng tổ ca tại Nhà máy Nước Đồng Tâm, góp phần tiết kiệm thời gian và chi phí vận hành.",
+                noiDung: "Trong ca trực đêm mưa lớn vừa qua, anh em tổ vận hành đã tuần tra kiểm tra áp lực đồng hồ tổng, phát hiện sớm điểm rò rỉ tại van xả khí tuyến ống chính và phối hợp tổ bảo trì khắc phục ngay trong đêm, không để gián đoạn cấp nước sinh hoạt sáng hôm sau.",
+                lienHeThucTe: "Tinh thần trách nhiệm, chủ động bám sát thiết bị trong điều kiện thời tiết khó khăn giúp tiết kiệm hàng trăm mét khối nước sạch và giữ vững uy tín của nhà máy.",
                 linkAnh: "",
-                tacGia: "Nguyễn Phú Việt Cường",
-                maTacGia: "NV02",
-                ngayDang: "20/11/2026",
+                tacGia: "Huỳnh Xuân Duy",
+                maTacGia: "NV01",
+                ngayDang: "27/11/2026",
                 trangThai: "DaDuyet",
-                nguoiDuyet: "Nguyễn Văn Minh",
-                likes: ["NV01", "BT01", "PBT01", "NV03"]
+                nguoiDuyet: "Bí thư Chi bộ",
+                likes: ["NV01", "BT01", "PBT01"]
             }
         ];
 
         const INITIAL_COMMENTS = [
-            {
-                id: "CMT01",
-                maBaiViet: "BV01",
-                hoTen: "Nguyễn Phú Việt Cường",
-                boPhan: "Tổ Vận hành",
-                noiDung: "Ca trực hôm nay rà soát kỹ các điểm van xả và tối ưu chế độ bơm theo lưu lượng thực tế.",
-                thoiGian: "20/11 08:15"
-            }
+            { id: "CMT01", maBaiViet: "BV01", hoTen: "Huỳnh Xuân Duy", boPhan: "Tổ Vận hành", noiDung: "Ca trực hôm nay anh em sẽ rà soát lại toàn bộ đồng hồ lưu lượng và van khóa khu vực trạm bơm.", thoiGian: "07:30" }
         ];
 
         let appState = {
             currentUser: null,
-            users: [...INITIAL_USERS],
-            posts: [...INITIAL_POSTS],
-            comments: [...INITIAL_COMMENTS],
+            users: [],
+            posts: [],
+            comments: [],
             settings: {
                 theme: "light",
                 fontSize: "normal",
                 autoSpeech: false,
                 offlineCache: true,
                 speechRate: 1.0,
-                lastDailyCheckinDate: ""
+                lastDailyCheckinDate: "",
+                companySlogan: DEFAULT_COMPANY_SLOGAN
             }
         };
 
@@ -1067,156 +1157,112 @@
         let deferredInstallPrompt = null;
 
         // =========================================================================
-        // 3. LƯU & KHÔI PHỤC TRẠNG THÁI TỪ LOCALSTORAGE
+        // 2. QUẢN LÝ BỘ NHỚ CỤC BỘ & CÀI ĐẶT PWA ĐỘC LẬP
         // =========================================================================
+        function loadStateFromStorage() {
+            const savedVersion = localStorage.getItem("dt_app_version");
+            if (savedVersion !== APP_VERSION) {
+                localStorage.setItem("dt_app_version", APP_VERSION);
+            }
+            try {
+                const u = JSON.parse(localStorage.getItem("dt_current_user") || "null");
+                const users = JSON.parse(localStorage.getItem("dt_users") || "null");
+                const posts = JSON.parse(localStorage.getItem("dt_posts") || "null");
+                const comments = JSON.parse(localStorage.getItem("dt_comments") || "null");
+                const settings = JSON.parse(localStorage.getItem("dt_settings") || "null");
+
+                appState.currentUser = u;
+                appState.users = Array.isArray(users) && users.length ? users : [...INITIAL_USERS];
+                appState.posts = Array.isArray(posts) && posts.length ? posts : [...INITIAL_POSTS];
+                appState.comments = Array.isArray(comments) ? comments : [...INITIAL_COMMENTS];
+                if (settings) {
+                    appState.settings = Object.assign(appState.settings, settings);
+                }
+            } catch (e) {
+                appState.users = [...INITIAL_USERS];
+                appState.posts = [...INITIAL_POSTS];
+                appState.comments = [...INITIAL_COMMENTS];
+            }
+        }
+
         function saveStateToStorage() {
             try {
-                localStorage.setItem("dt_settings", JSON.stringify(appState.settings));
-                localStorage.setItem("dt_user", JSON.stringify(appState.currentUser));
+                if (appState.currentUser) {
+                    localStorage.setItem("dt_current_user", JSON.stringify(appState.currentUser));
+                } else {
+                    localStorage.removeItem("dt_current_user");
+                }
                 localStorage.setItem("dt_users", JSON.stringify(appState.users));
                 if (appState.settings.offlineCache) {
-                    const cachedPosts = appState.posts.slice(0, 30);
-                    localStorage.setItem("dt_posts", JSON.stringify(cachedPosts));
-                    localStorage.setItem("dt_comments", JSON.stringify(appState.comments.slice(-100)));
+                    localStorage.setItem("dt_posts", JSON.stringify(appState.posts.slice(0, 40)));
+                    localStorage.setItem("dt_comments", JSON.stringify(appState.comments.slice(-80)));
                 }
+                localStorage.setItem("dt_settings", JSON.stringify(appState.settings));
                 updateCacheSizeDisplay();
-            } catch (err) {
-                console.warn("Không thể lưu bộ nhớ tạm:", err);
-            }
+            } catch (e) {}
         }
-
-        function loadStateFromStorage() {
-            try {
-                const savedSettings = localStorage.getItem("dt_settings");
-                if (savedSettings) {
-                    appState.settings = { ...appState.settings, ...JSON.parse(savedSettings) };
-                }
-                const savedUser = localStorage.getItem("dt_user");
-                if (savedUser) {
-                    appState.currentUser = JSON.parse(savedUser);
-                }
-                const savedUsers = localStorage.getItem("dt_users");
-                if (savedUsers) {
-                    const parsedUsers = JSON.parse(savedUsers);
-                    if (Array.isArray(parsedUsers) && parsedUsers.length > 0) {
-                        appState.users = parsedUsers;
-                    }
-                }
-                const savedPosts = localStorage.getItem("dt_posts");
-                if (savedPosts) {
-                    const parsedPosts = JSON.parse(savedPosts);
-                    if (Array.isArray(parsedPosts) && parsedPosts.length > 0) {
-                        appState.posts = parsedPosts;
-                    }
-                }
-                const savedComments = localStorage.getItem("dt_comments");
-                if (savedComments) {
-                    const parsedComments = JSON.parse(savedComments);
-                    if (Array.isArray(parsedComments)) {
-                        appState.comments = parsedComments;
-                    }
-                }
-            } catch (err) {
-                console.warn("Lỗi khôi phục bộ nhớ tạm:", err);
-            }
-            updateCacheSizeDisplay();
-        }
-
-        // Lắng nghe sự kiện cài đặt PWA trên trình duyệt hỗ trợ
-        window.addEventListener("beforeinstallprompt", (e) => {
-            e.preventDefault();
-            deferredInstallPrompt = e;
-            const label = document.getElementById("installAppBtnLabel");
-            if (label) label.textContent = "Cài đặt ứng dụng ngay vào thiết bị này";
-            showInstallBannerIfNeeded();
-            // Tự động bật hộp thoại hỏi cài đặt của Google Chrome ngay lần đầu mở từ QR
-            if (!sessionStorage.getItem("dt_auto_prompted")) {
-                sessionStorage.setItem("dt_auto_prompted", "1");
-                setTimeout(() => {
-                    if (deferredInstallPrompt) {
-                        deferredInstallPrompt.prompt();
-                    }
-                }, 800);
-            }
-        });
-
-        window.addEventListener("appinstalled", () => {
-            deferredInstallPrompt = null;
-            const banner = document.getElementById("pwaInstallBanner");
-            if (banner) banner.classList.add("hidden");
-            showToast("Đã cài đặt ứng dụng thành công lên màn hình chính!");
-        });
 
         function setupPwaStandaloneMode() {
-            // 1. Tạo Web App Manifest động chuẩn standalone (ẩn hoàn toàn thanh địa chỉ trình duyệt)
-            const iconSvg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23881337'/%3E%3Ctext x='256' y='325' font-size='250' text-anchor='middle' fill='%23fef3c7'%3E📖%3C/text%3E%3C/svg%3E";
             const manifestObj = {
-                name: "Sổ Tay Lời Bác Dạy – NMN Đồng Tâm",
+                name: "Sổ Tay Lời Bác Dạy - NMN Đồng Tâm",
                 short_name: "Lời Bác Dạy",
-                description: "Sổ tay học tập và làm theo tư tưởng, đạo đức, phong cách Hồ Chí Minh – Chi bộ NMN Đồng Tâm",
-                start_url: window.location.origin + window.location.pathname,
-                scope: window.location.origin + "/",
+                description: "Sổ tay học tập và làm theo lời Bác - Chi bộ Nhà máy Nước Đồng Tâm",
+                start_url: "./",
+                scope: "./",
                 display: "standalone",
                 orientation: "portrait",
                 background_color: "#faf8f5",
                 theme_color: "#881337",
                 icons: [
-                    { src: iconSvg, sizes: "192x192", type: "image/svg+xml", purpose: "any maskable" },
-                    { src: iconSvg, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }
+                    {
+                        src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%23881337'/%3E%3Ctext x='96' y='124' font-size='96' text-anchor='middle' fill='%23fef3c7'%3E📖%3C/text%3E%3C/svg%3E",
+                        sizes: "192x192",
+                        type: "image/svg+xml"
+                    },
+                    {
+                        src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%23881337'/%3E%3Ctext x='256' y='325' font-size='250' text-anchor='middle' fill='%23fef3c7'%3E📖%3C/text%3E%3C/svg%3E",
+                        sizes: "512x512",
+                        type: "image/svg+xml"
+                    }
                 ]
             };
             const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
             const manifestLink = document.getElementById("dynamicManifest");
-            if (manifestLink) {
-                manifestLink.setAttribute("href", URL.createObjectURL(manifestBlob));
-            }
+            if (manifestLink) manifestLink.href = URL.createObjectURL(manifestBlob);
 
-            // 2. Đăng ký Service Worker tối giản để trình duyệt Chrome kích hoạt chế độ cài App thực thụ
-            if ("serviceWorker" in navigator && window.location.protocol === "https:") {
+            if ("serviceWorker" in navigator) {
                 const swCode = `
-                    self.addEventListener('install', (e) => self.skipWaiting());
-                    self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
-                    self.addEventListener('fetch', (e) => {
-                        e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
-                    });
+                    self.addEventListener('install', e => self.skipWaiting());
+                    self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+                    self.addEventListener('fetch', e => {});
                 `;
                 const swBlob = new Blob([swCode], { type: "application/javascript" });
                 navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
             }
 
-            // 3. Kiểm tra nếu đang mở bằng trình duyệt web thì hiện thanh mời cài đặt; nếu đã mở từ App thì ẩn hoàn toàn
-            showInstallBannerIfNeeded();
-        }
-
-        function isRunningAsStandaloneApp() {
-            return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
-        }
-
-        function showInstallBannerIfNeeded() {
+            const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
             const banner = document.getElementById("pwaInstallBanner");
-            if (!banner) return;
-            if (isRunningAsStandaloneApp() || localStorage.getItem("dt_hide_install_banner") === "1") {
-                banner.classList.add("hidden");
-                return;
+            if (!isStandalone && banner && localStorage.getItem("dt_hide_install_banner") !== "1") {
+                banner.classList.remove("hidden");
             }
-            const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
-            const textEl = document.getElementById("pwaBannerText");
-            if (isIOS && textEl) {
-                textEl.textContent = "Bấm Chia sẻ ⬆️ → Thêm vào Màn hình chính để mở như App";
-            }
-            banner.classList.remove("hidden");
-        }
 
-        function dismissInstallBanner() {
-            localStorage.setItem("dt_hide_install_banner", "1");
-            const banner = document.getElementById("pwaInstallBanner");
-            if (banner) banner.classList.add("hidden");
+            window.addEventListener("beforeinstallprompt", (e) => {
+                e.preventDefault();
+                deferredInstallPrompt = e;
+                if (banner) banner.classList.remove("hidden");
+            });
+
+            window.addEventListener("appinstalled", () => {
+                deferredInstallPrompt = null;
+                if (banner) banner.classList.add("hidden");
+                showToast("Đã cài đặt ứng dụng thành công!");
+            });
         }
 
         function triggerInstallOrGuide() {
             if (deferredInstallPrompt) {
                 deferredInstallPrompt.prompt();
-                deferredInstallPrompt.userChoice.then(() => {
+                deferredInstallPrompt.userChoice.finally(() => {
                     deferredInstallPrompt = null;
                 });
             } else {
@@ -1224,10 +1270,26 @@
             }
         }
 
+        function dismissInstallBanner() {
+            const banner = document.getElementById("pwaInstallBanner");
+            if (banner) banner.classList.add("hidden");
+            localStorage.setItem("dt_hide_install_banner", "1");
+        }
+
+        function normalizeDriveImageUrl(url) {
+            if (!url) return "";
+            const str = String(url).trim();
+            const match = str.match(/\/d\/([a-zA-Z0-9_-]+)/) || str.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+            if (match && match[1]) {
+                return `https://lh3.googleusercontent.com/d/${match[1]}`;
+            }
+            return str;
+        }
+
         // =========================================================================
-        // 4. KẾT NỐI ĐỒNG BỘ VỚI GOOGLE APPS SCRIPT API
+        // 3. KẾT NỐI ĐỒNG BỘ VỚI GOOGLE APPS SCRIPT API (CÓ TỰ THỬ LẠI KHI MẠNG YẾU)
         // =========================================================================
-        async function callGasApi(payload) {
+        async function callGasApi(payload, retries = 2) {
             if (!GAS_API_URL) throw new Error("Chưa cấu hình API");
             const isGet = payload.action === "getData";
             const url = isGet
@@ -1240,114 +1302,204 @@
                     headers: { "Content-Type": "text/plain;charset=utf-8" },
                     body: JSON.stringify(payload)
                 };
-            const response = await fetch(url, options);
-            if (!response.ok) throw new Error(`HTTP ${response.status}`);
-            return await response.json();
-        }
 
-        async function syncDataFromGoogleSheets(silent = false) {
+            for (let attempt = 0; attempt <= retries; attempt++) {
+                try {
+                    const response = await fetch(url, options);
+                    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                    return await response.json();
+                } catch (err) {
+                    if (attempt === retries) throw err;
+                    await new Promise(r => setTimeout(r, 900 * (attempt + 1)));
+                }
+        function syncDataFromGoogleSheets(silent = false) {
             const icon = document.getElementById("headerRefreshIcon");
-            if (icon) icon.classList.add("rotate-180");
+            if (icon) icon.classList.add("animate-spin");
             try {
                 const res = await callGasApi({ action: "getData" });
                 if (res && res.status === "success") {
+                    if (res.companySlogan) {
+                        appState.settings.companySlogan = String(res.companySlogan);
+                    }
                     if (Array.isArray(res.posts) && res.posts.length > 0) {
-                        const mappedPosts = res.posts.map(p => ({
-                            id: p.id,
-                            loaiBai: p.loaiBai || "LoiBacDay",
-                            chuDe: p.chuDe || "Tiết kiệm & Chống lãng phí",
-                            tieuDe: p.tieuDe || "",
-                            trichDan: p.trichDan || "",
-                            noiDung: p.noiDung || "",
-                            lienHeThucTe: p.lienHeThucTe || "",
-                            linkAnh: normalizeDriveImageUrl(p.linkAnh || ""),
-                            tacGia: p.tacGia || "Cán bộ / Đảng viên",
-                            maTacGia: p.maTacGia || "",
-                            ngayDang: p.ngayDang || "",
-                            trangThai: p.trangThai || "DaDuyet",
-                            nguoiDuyet: p.nguoiDuyet || "",
+                        const serverIds = new Set(res.posts.map(p => p.id));
+                        const keptInitial = INITIAL_POSTS.filter(p => !serverIds.has(p.id));
+                        const normalizedServer = res.posts.map(p => ({
+                            ...p,
+                            linkAnh: normalizeDriveImageUrl(p.linkAnh),
                             likes: Array.isArray(p.likes) ? p.likes : []
                         }));
-                        // Giữ các bài mẫu nếu sheet chưa có bài nào
-                        appState.posts = mappedPosts;
+                        appState.posts = [...normalizedServer, ...keptInitial];
                     }
                     if (Array.isArray(res.comments)) {
                         appState.comments = res.comments;
                     }
-                    if (Array.isArray(res.leaderboard) && res.leaderboard.length > 0) {
-                        res.leaderboard.forEach(lb => {
+                    const sourceUsers = Array.isArray(res.users) && res.users.length > 0 ? res.users : (res.leaderboard || []);
+                    if (Array.isArray(sourceUsers) && sourceUsers.length > 0) {
+                        sourceUsers.forEach(lb => {
                             const existing = appState.users.find(u => u.maNV.toUpperCase() === String(lb.maNV).toUpperCase());
                             if (existing) {
                                 existing.diemTichLuy = Number(lb.diem) || 0;
                                 existing.boPhan = lb.boPhan || existing.boPhan;
                                 existing.hoTen = lb.hoTen || existing.hoTen;
+                                if (lb.quyenHan) existing.quyenHan = lb.quyenHan;
+                                if (lb.avatarUrl) existing.avatarUrl = normalizeDriveImageUrl(lb.avatarUrl);
+                                if (lb.chuoiNgayDoc !== undefined) existing.chuoiNgayDoc = Number(lb.chuoiNgayDoc) || 0;
                             } else {
                                 appState.users.push({
                                     maNV: lb.maNV,
                                     hoTen: lb.hoTen,
                                     boPhan: lb.boPhan || "Nhà máy Nước Đồng Tâm",
-                                    quyenHan: "ThanhVien",
+                                    quyenHan: lb.quyenHan || "ThanhVien",
                                     maPIN: "1234",
                                     trangThai: "HoatDong",
-                                    diemTichLuy: Number(lb.diem) || 0
+                                    diemTichLuy: Number(lb.diem) || 0,
+                                    avatarUrl: normalizeDriveImageUrl(lb.avatarUrl || ""),
+                                    chuoiNgayDoc: Number(lb.chuoiNgayDoc) || 0
                                 });
                             }
                         });
                         if (appState.currentUser) {
                             const me = appState.users.find(u => u.maNV.toUpperCase() === String(appState.currentUser.maNV).toUpperCase());
-                            if (me) appState.currentUser.diemTichLuy = me.diemTichLuy;
+                            if (me) {
+                                appState.currentUser.diemTichLuy = me.diemTichLuy;
+                                appState.currentUser.quyenHan = me.quyenHan;
+                                appState.currentUser.chuoiNgayDoc = me.chuoiNgayDoc;
+                                if (me.avatarUrl) appState.currentUser.avatarUrl = me.avatarUrl;
+                            }
                         }
                     }
                     saveStateToStorage();
                     renderAll();
-                    if (!silent) showToast("Đã đồng bộ dữ liệu mới nhất!");
+                    if (!silent) showToast("Đã cập nhật dữ liệu mới nhất!");
                 }
             } catch (err) {
-                if (!silent) showToast("Đang dùng dữ liệu lưu trên máy (chưa kết nối mạng).");
+                if (!silent) showToast("Đang dùng dữ liệu ngoại tuyến trên máy.");
             } finally {
-                if (icon) setTimeout(() => icon.classList.remove("rotate-180"), 500);
+                if (icon) icon.classList.remove("animate-spin");
             }
-        }
-
-        function normalizeDriveImageUrl(url) {
-            if (!url) return "";
-            const match = url.match(/\/d\/([a-zA-Z0-9_-]+)/) || url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
-            if (match && match[1]) {
-                return `https://lh3.googleusercontent.com/d/${match[1]}`;
-            }
-            return url;
         }
 
         // =========================================================================
-        // 5. HIỂN THỊ TỔNG THỂ (BÀI GHIM HẰNG NGÀY, DANH SÁCH, XẾP HẠNG, CÁ NHÂN)
+        // 4. HIỂN THỊ GIAO DIỆN TOÀN ỨNG DỤNG (RENDER ALL)
         // =========================================================================
         function renderAll() {
-            renderHeaderAndProfile();
+            renderCompanySlogan();
+            renderAuthAndProfile();
             renderDailyHero();
             renderHomeStories();
             renderExamplesTab();
             renderRankingTab();
             renderNotifications();
+            updateCacheSizeDisplay();
         }
 
-        function renderHeaderAndProfile() {
+        function renderCompanySlogan() {
+            const track = document.getElementById("companySloganTrack");
+            const slogan = (appState.settings.companySlogan || DEFAULT_COMPANY_SLOGAN).trim();
+            if (track) {
+                track.textContent = slogan;
+                const duration = Math.max(18, Math.min(45, Math.round(slogan.length * 0.22)));
+                track.style.animationDuration = `${duration}s`;
+            }
+            const quickBtn = document.getElementById("quickEditSloganBtn");
+            if (quickBtn) {
+                const canEdit = appState.currentUser && ["Admin", "BiThu", "PhoBiThu"].includes(appState.currentUser.quyenHan);
+                if (canEdit) quickBtn.classList.remove("hidden");
+                else quickBtn.classList.add("hidden");
+            }
+        }
+
+        function openSloganEditModal() {
+            if (!appState.currentUser || !["Admin", "BiThu", "PhoBiThu"].includes(appState.currentUser.quyenHan)) {
+                showToast("Chỉ Admin hoặc Ban Chi ủy mới có quyền sửa khẩu hiệu!");
+                return;
+            }
+            const currentText = appState.settings.companySlogan || DEFAULT_COMPANY_SLOGAN;
+            document.getElementById("utilModalTitle").textContent = "Chỉnh sửa khẩu hiệu chạy của Công ty";
+            document.getElementById("utilModalBody").innerHTML = `
+                <div class="space-y-3">
+                    <p class="text-xs" style="color: var(--ux-text-muted);">Dòng chữ này sẽ chạy liên tục ngay bên dưới bài ghim <b>Lời Bác Dạy Hôm Nay</b> ở trang chủ. Có thể nhập nhiều khẩu hiệu ngăn cách bằng dấu chấm tròn (•).</p>
+                    <div>
+                        <label class="block text-xs font-semibold mb-1">Nội dung khẩu hiệu</label>
+                        <textarea id="sloganInputBox" rows="3" placeholder="Nhập khẩu hiệu của công ty..." class="w-full px-3.5 py-2.5 text-sm rounded-xl border focus:outline-none" style="background-color: var(--ux-surface-alt); border-color: var(--ux-border);">${escapeHtml(currentText)}</textarea>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5">
+                        <button type="button" onclick="appendSloganSymbol(' • ')" class="px-2.5 py-1 rounded-lg border text-xs font-semibold" style="background-color: var(--ux-surface-alt); border-color: var(--ux-border);">+ Dấu ngăn (•)</button>
+                        <button type="button" onclick="appendSloganSymbol('💧 ')" class="px-2.5 py-1 rounded-lg border text-xs font-semibold" style="background-color: var(--ux-surface-alt); border-color: var(--ux-border);">+ Giọt nước 💧</button>
+                        <button type="button" onclick="appendSloganSymbol('⭐ ')" class="px-2.5 py-1 rounded-lg border text-xs font-semibold" style="background-color: var(--ux-surface-alt); border-color: var(--ux-border);">+ Ngôi sao ⭐</button>
+                    </div>
+                    <div class="flex items-center justify-between pt-2">
+                        <button type="button" onclick="resetDefaultSlogan()" class="text-xs font-semibold underline" style="color: var(--ux-text-muted);">Khôi phục mặc định</button>
+                        <div class="flex gap-2">
+                            <button type="button" onclick="closeUtilityModal()" class="px-4 py-2 rounded-xl border text-xs font-semibold" style="border-color: var(--ux-border);">Hủy</button>
+                            <button type="button" id="saveSloganBtn" onclick="saveCompanySlogan()" class="px-4 py-2 rounded-xl text-xs font-bold text-white" style="background-color: var(--ux-primary);">Lưu khẩu hiệu</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.getElementById("utilityModal").classList.remove("hidden");
+        }
+
+        function appendSloganSymbol(sym) {
+            const box = document.getElementById("sloganInputBox");
+            if (!box) return;
+            box.value += sym;
+            box.focus();
+        }
+
+        function resetDefaultSlogan() {
+            const box = document.getElementById("sloganInputBox");
+            if (box) box.value = DEFAULT_COMPANY_SLOGAN;
+        }
+
+        async function saveCompanySlogan() {
+            const box = document.getElementById("sloganInputBox");
+            const newSlogan = (box ? box.value : "").trim();
+            if (!newSlogan) {
+                showToast("Vui lòng nhập nội dung khẩu hiệu!");
+                return;
+            }
+            const btn = document.getElementById("saveSloganBtn");
+            if (btn) {
+                btn.disabled = true;
+                btn.textContent = "Đang lưu...";
+            }
+
+            appState.settings.companySlogan = newSlogan;
+            saveStateToStorage();
+            renderCompanySlogan();
+
+            try {
+                await callGasApi({
+                    action: "updateSlogan",
+                    slogan: newSlogan,
+                    updatedBy: appState.currentUser ? appState.currentUser.hoTen : "Admin"
+                });
+            } catch (e) {}
+
+            closeUtilityModal();
+            showToast("Đã cập nhật khẩu hiệu chạy của Công ty!");
+        }
+
+        function renderAuthAndProfile() {
+            const user = appState.currentUser;
             const loginBtn = document.getElementById("headerLoginBtn");
             const avatarBtn = document.getElementById("headerAvatarBtn");
             const bellWrapper = document.getElementById("notifBellWrapper");
-            const loggedOutView = document.getElementById("profileLoggedOutView");
-            const loggedInView = document.getElementById("profileLoggedInView");
+            const profOut = document.getElementById("profileLoggedOutView");
+            const profIn = document.getElementById("profileLoggedInView");
             const adminCard = document.getElementById("adminCard");
             const mySubCard = document.getElementById("mySubmissionsCard");
             const btnChangePin = document.getElementById("btnChangePin");
             const btnLogout = document.getElementById("btnLogout");
 
-            const user = appState.currentUser;
             if (!user) {
                 loginBtn.classList.remove("hidden");
                 avatarBtn.classList.add("hidden");
                 bellWrapper.classList.add("hidden");
-                loggedOutView.classList.remove("hidden");
-                loggedInView.classList.add("hidden");
+                profOut.classList.remove("hidden");
+                profIn.classList.add("hidden");
                 adminCard.classList.add("hidden");
                 mySubCard.classList.add("hidden");
                 btnChangePin.classList.add("hidden");
@@ -1357,22 +1509,36 @@
 
             loginBtn.classList.add("hidden");
             avatarBtn.classList.remove("hidden");
-            loggedOutView.classList.add("hidden");
-            loggedInView.classList.remove("hidden");
+            profOut.classList.add("hidden");
+            profIn.classList.remove("hidden");
             btnChangePin.classList.remove("hidden");
             btnLogout.classList.remove("hidden");
 
-            const nameParts = String(user.hoTen || "Đ").trim().split(/\s+/);
-            const lastInitial = (nameParts[nameParts.length - 1] || "Đ").charAt(0).toUpperCase();
-            const shortName = nameParts.length >= 2
-                ? `${nameParts[nameParts.length - 2]} ${nameParts[nameParts.length - 1]}`
-                : user.hoTen;
+            const parts = String(user.hoTen || "Đ").trim().split(" ");
+            const shortName = parts.slice(-2).join(" ");
+            const lastInitial = (parts[parts.length - 1] || "Đ").charAt(0).toUpperCase();
 
             document.getElementById("avatarInitial").textContent = lastInitial;
             document.getElementById("headerShortName").textContent = shortName;
             document.getElementById("profAvatarLetter").textContent = lastInitial;
             document.getElementById("profFullName").textContent = user.hoTen;
             document.getElementById("profDept").textContent = `${user.boPhan || "Nhà máy Nước Đồng Tâm"} • Mã NV: ${user.maNV}`;
+
+            const hImg = document.getElementById("headerAvatarImg");
+            const pImg = document.getElementById("profAvatarImg");
+            if (user.avatarUrl) {
+                hImg.src = user.avatarUrl;
+                hImg.classList.remove("hidden");
+                document.getElementById("avatarInitial").classList.add("hidden");
+                pImg.src = user.avatarUrl;
+                pImg.classList.remove("hidden");
+                document.getElementById("profAvatarLetter").classList.add("hidden");
+            } else {
+                hImg.classList.add("hidden");
+                document.getElementById("avatarInitial").classList.remove("hidden");
+                pImg.classList.add("hidden");
+                document.getElementById("profAvatarLetter").classList.remove("hidden");
+            }
 
             const roleMap = {
                 BiThu: "Bí thư Chi bộ",
@@ -1389,6 +1555,29 @@
             document.getElementById("statPosts").textContent = myPosts.length;
             document.getElementById("statLikes").textContent = totalReceivedLikes;
 
+            const streak = Number(user.chuoiNgayDoc) || (appState.settings.lastDailyCheckinDate ? 1 : 0);
+            document.getElementById("streakCounterLabel").textContent = `🔥 Chuỗi ${streak} ngày đọc bài`;
+
+            const approvedCount = myPosts.filter(p => p.trangThai === "DaDuyet").length;
+            const sortedRanking = [...appState.users].sort((a, b) => (Number(b.diemTichLuy) || 0) - (Number(a.diemTichLuy) || 0));
+            const rankPos = sortedRanking.findIndex(u => String(u.maNV).toUpperCase() === String(user.maNV).toUpperCase());
+
+            const badges = [
+                { icon: "🔥", title: "Chuyên Cần", desc: streak >= 7 ? "Đã đạt (7+ ngày)" : `${streak}/7 ngày liên tiếp`, unlocked: streak >= 7 },
+                { icon: "⭐", title: "Cây Bút Đồng Tâm", desc: approvedCount >= 3 ? "Đã đạt (3+ bài)" : `${approvedCount}/3 bài được duyệt`, unlocked: approvedCount >= 3 },
+                { icon: "❤️", title: "Lan Tỏa Tích Cực", desc: totalReceivedLikes >= 20 ? "Đã đạt (20+ tim)" : `${totalReceivedLikes}/20 lượt thích`, unlocked: totalReceivedLikes >= 20 },
+                { icon: "🏆", title: "Gương Mặt Tiêu Biểu", desc: rankPos >= 0 && rankPos < 3 ? `Đang giữ Top ${rankPos + 1}` : "Phấn đấu vào Top 3", unlocked: rankPos >= 0 && rankPos < 3 }
+            ];
+            document.getElementById("userBadgesList").innerHTML = badges.map(b => `
+                <div class="p-2.5 rounded-xl border flex items-center gap-2.5 ${b.unlocked ? "" : "opacity-55"}" style="background-color: ${b.unlocked ? "var(--ux-accent-soft)" : "var(--ux-surface-alt)"}; border-color: ${b.unlocked ? "var(--ux-accent)" : "var(--ux-border)"};">
+                    <span class="text-lg shrink-0">${b.icon}</span>
+                    <div class="min-w-0">
+                        <div class="text-xs font-bold truncate">${b.title}</div>
+                        <div class="text-[10px] truncate" style="color: var(--ux-text-muted);">${b.desc}</div>
+                    </div>
+                </div>
+            `).join("");
+
             const canApprove = ["BiThu", "PhoBiThu", "Admin"].includes(user.quyenHan);
             if (canApprove) {
                 bellWrapper.classList.remove("hidden");
@@ -1398,57 +1587,65 @@
                 adminCard.classList.add("hidden");
             }
 
-            // Hiển thị danh sách bài đóng góp của bản thân
+            const btnManage = document.getElementById("btnManageMembers");
+            if (btnManage) {
+                if (user.quyenHan === "Admin") btnManage.classList.remove("hidden");
+                else btnManage.classList.add("hidden");
+            }
+
+            // Bài viết cá nhân đã gửi
             if (myPosts.length > 0) {
                 mySubCard.classList.remove("hidden");
                 document.getElementById("mySubmissionsCount").textContent = `${myPosts.length} bài`;
-                const statusBadge = (st, approver) => {
-                    if (st === "DaDuyet") return `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold" style="background-color: var(--ux-success-soft); color: var(--ux-success);">Đã duyệt${approver ? ` • ${escapeHtml(approver)}` : ""}</span>`;
-                    if (st === "TuChoi") return `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold" style="background-color: var(--ux-danger-soft); color: var(--ux-danger);">Cần xem lại</span>`;
-                    return `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold" style="background-color: var(--ux-accent-soft); color: var(--ux-accent);">Đang chờ duyệt</span>`;
-                };
-                document.getElementById("mySubmissionsList").innerHTML = myPosts.map(p => `
-                    <div onclick="openDetailModal('${p.id}')" class="p-3 rounded-xl border flex items-center justify-between gap-2 cursor-pointer" style="background-color: var(--ux-surface-alt); border-color: var(--ux-border);">
-                        <div class="min-w-0">
-                            <div class="text-xs font-bold truncate">${escapeHtml(p.tieuDe)}</div>
-                            <div class="text-[11px]" style="color: var(--ux-text-muted);">${escapeHtml(p.ngayDang || "")}</div>
+                document.getElementById("mySubmissionsList").innerHTML = myPosts.map(p => {
+                    const statusBadge = p.trangThai === "DaDuyet"
+                        ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold" style="background-color: var(--ux-success-soft); color: var(--ux-success);">Đã duyệt</span>`
+                        : p.trangThai === "TuChoi"
+                        ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold" style="background-color: var(--ux-danger-soft); color: var(--ux-danger);">Chưa duyệt</span>`
+                        : `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold" style="background-color: var(--ux-accent-soft); color: var(--ux-accent);">Chờ duyệt</span>`;
+                    return `
+                        <div onclick="openDetailModal('${p.id}')" class="p-2.5 rounded-xl border flex items-center justify-between gap-2 cursor-pointer" style="background-color: var(--ux-surface-alt); border-color: var(--ux-border);">
+                            <span class="text-xs font-semibold truncate">${escapeHtml(p.tieuDe)}</span>
+                            ${statusBadge}
                         </div>
-                        ${statusBadge(p.trangThai, p.nguoiDuyet)}
-                    </div>
-                `).join("");
+                    `;
+                }).join("");
             } else {
                 mySubCard.classList.add("hidden");
             }
         }
 
+        function logoutUser() {
+            appState.currentUser = null;
+            saveStateToStorage();
+            renderAll();
+            showToast("Đã đăng xuất tài khoản.");
+        }
+
         function renderDailyHero() {
             const now = new Date();
-            const dateStr = now.toLocaleDateString("vi-VN", { weekday: "short", day: "2-digit", month: "2-digit", year: "numeric" });
-            document.getElementById("todayDateLabel").textContent = dateStr;
-
-            const approvedStories = appState.posts.filter(p => p.trangThai === "DaDuyet" && p.loaiBai === "LoiBacDay");
-            const pool = approvedStories.length > 0 ? approvedStories : appState.posts.filter(p => p.trangThai === "DaDuyet");
+            document.getElementById("todayDateLabel").textContent = now.toLocaleDateString("vi-VN");
+            const approvedBac = appState.posts.filter(p => p.trangThai === "DaDuyet" && p.loaiBai === "LoiBacDay");
+            const pool = approvedBac.length > 0 ? approvedBac : appState.posts.filter(p => p.trangThai === "DaDuyet");
             if (pool.length === 0) return;
 
-            const daySeed = now.getFullYear() * 10000 + (now.getMonth() + 1) * 100 + now.getDate();
-            const picked = pool[daySeed % pool.length];
-            currentDailyStoryId = picked.id;
+            const daySeed = now.getFullYear() * 366 + (now.getMonth() + 1) * 31 + now.getDate();
+            const chosen = pool[daySeed % pool.length];
+            currentDailyStoryId = chosen.id;
 
             const todayKey = `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`;
-            const checkedInToday = appState.currentUser && appState.settings.lastDailyCheckinDate === todayKey;
+            const checkedToday = appState.currentUser && appState.settings.lastDailyCheckinDate === todayKey;
 
             document.getElementById("dailyHeroContent").innerHTML = `
-                <h2 class="font-bold text-base sm:text-lg leading-snug">${escapeHtml(picked.tieuDe)}</h2>
-                ${picked.trichDan ? `<p class="font-serif italic text-xs sm:text-sm p-3 rounded-xl border-l-4" style="background-color: color-mix(in srgb, var(--ux-surface-alt) 85%, transparent); border-color: var(--ux-primary);">${escapeHtml(picked.trichDan)}</p>` : ""}
-                <p class="text-xs sm:text-sm line-clamp-2" style="color: var(--ux-text-muted);">${escapeHtml(picked.lienHeThucTe || picked.noiDung)}</p>
-                <div class="pt-1 flex items-center justify-between gap-2 flex-wrap">
-                    <button onclick="openDailyStoryAndCheckin('${picked.id}')" class="px-4 py-2 rounded-xl text-xs font-bold text-white shadow-sm active:scale-95 transition" style="background-color: var(--ux-primary);">
-                        Đọc & Liên hệ ngay
+                <h2 class="font-bold text-base sm:text-lg leading-snug">${escapeHtml(chosen.tieuDe)}</h2>
+                ${chosen.trichDan ? `<p class="font-serif italic text-xs sm:text-sm leading-relaxed" style="color: var(--ux-text-muted);">${escapeHtml(chosen.trichDan)}</p>` : ""}
+                <div class="flex items-center justify-between gap-2 pt-1">
+                    <button onclick="openDailyStoryAndCheckin('${chosen.id}')" class="px-4 py-2 rounded-xl text-xs font-bold text-white shadow-sm active:scale-95 transition flex items-center gap-1.5" style="background-color: var(--ux-primary);">
+                        <span>${checkedToday ? "✓ Đã đọc hôm nay • Xem lại" : "Đọc & Nghe bài hôm nay (+1đ)"}</span>
                     </button>
-                    ${checkedInToday
-                        ? `<span class="text-xs font-bold flex items-center gap-1" style="color: var(--ux-success);">✓ Đã điểm danh đọc bài hôm nay (+1đ)</span>`
-                        : `<span class="text-[11px]" style="color: var(--ux-text-muted);">Mở đọc để nhận +1 điểm thi đua/ngày</span>`
-                    }
+                    <button onclick="openQrModal('${chosen.id}')" class="px-3 py-2 rounded-xl border text-xs font-semibold" style="background-color: var(--ux-surface); border-color: var(--ux-border);">
+                        📱 Mã QR
+                    </button>
                 </div>
             `;
         }
@@ -1460,11 +1657,16 @@
                 if (appState.settings.lastDailyCheckinDate !== todayKey) {
                     appState.settings.lastDailyCheckinDate = todayKey;
                     appState.currentUser.diemTichLuy = (Number(appState.currentUser.diemTichLuy) || 0) + 1;
+                    appState.currentUser.chuoiNgayDoc = (Number(appState.currentUser.chuoiNgayDoc) || 0) + 1;
                     const u = appState.users.find(item => item.maNV === appState.currentUser.maNV);
-                    if (u) u.diemTichLuy = appState.currentUser.diemTichLuy;
+                    if (u) {
+                        u.diemTichLuy = appState.currentUser.diemTichLuy;
+                        u.chuoiNgayDoc = appState.currentUser.chuoiNgayDoc;
+                    }
                     saveStateToStorage();
                     renderAll();
                     showToast("Điểm danh đọc bài hôm nay thành công! +1 điểm");
+                    callGasApi({ action: "dailyCheckin", maNV: appState.currentUser.maNV }).catch(() => {});
                 }
             }
             openDetailModal(postId);
@@ -1476,90 +1678,87 @@
                 if (btn.dataset.topic === topic) {
                     btn.style.backgroundColor = "var(--ux-primary)";
                     btn.style.color = "#ffffff";
-                    btn.style.borderColor = "var(--ux-primary)";
+                    btn.classList.add("font-semibold");
                 } else {
                     btn.style.backgroundColor = "var(--ux-surface)";
                     btn.style.color = "var(--ux-text)";
-                    btn.style.borderColor = "var(--ux-border)";
+                    btn.classList.remove("font-semibold");
                 }
             });
             renderHomeStories();
         }
 
         function renderHomeStories() {
-            const q = (document.getElementById("homeSearchInput")?.value || "").trim().toLowerCase();
+            const keyword = (document.getElementById("homeSearchInput")?.value || "").trim().toLowerCase();
             const list = appState.posts.filter(p => {
-                if (p.trangThai !== "DaDuyet" || p.loaiBai !== "LoiBacDay") return false;
+                if (p.trangThai !== "DaDuyet" || p.loaiBai === "GuongSang") return false;
                 if (currentHomeTopic !== "Tất cả" && p.chuDe !== currentHomeTopic) return false;
-                if (q) {
-                    const hay = `${p.tieuDe} ${p.trichDan} ${p.noiDung} ${p.lienHeThucTe}`.toLowerCase();
-                    if (!hay.includes(q)) return false;
+                if (keyword) {
+                    const hay = `${p.tieuDe} ${p.trichDan || ""} ${p.noiDung} ${p.lienHeThucTe || ""}`.toLowerCase();
+                    return hay.includes(keyword);
                 }
                 return true;
             });
 
             const container = document.getElementById("homeStoriesList");
             if (list.length === 0) {
-                container.innerHTML = `<div class="ux-card rounded-2xl p-6 text-center text-xs" style="color: var(--ux-text-muted);">Không tìm thấy câu chuyện phù hợp với từ khóa hoặc chủ đề đã chọn.</div>`;
+                container.innerHTML = `<div class="ux-card rounded-2xl p-6 text-center text-xs" style="color: var(--ux-text-muted);">Không tìm thấy câu chuyện phù hợp với từ khóa.</div>`;
                 return;
             }
-
-            container.innerHTML = list.map(p => buildPostCardHtml(p)).join("");
+            container.innerHTML = list.map(p => createPostCardHtml(p)).join("");
         }
 
         function renderExamplesTab() {
-            const q = (document.getElementById("examplesSearchInput")?.value || "").trim().toLowerCase();
+            const keyword = (document.getElementById("examplesSearchInput")?.value || "").trim().toLowerCase();
             const list = appState.posts.filter(p => {
                 if (p.trangThai !== "DaDuyet" || p.loaiBai !== "GuongSang") return false;
-                if (q) {
-                    const hay = `${p.tieuDe} ${p.noiDung} ${p.lienHeThucTe} ${p.tacGia}`.toLowerCase();
-                    if (!hay.includes(q)) return false;
+                if (keyword) {
+                    const hay = `${p.tieuDe} ${p.noiDung} ${p.lienHeThucTe || ""} ${p.tacGia || ""}`.toLowerCase();
+                    return hay.includes(keyword);
                 }
                 return true;
             });
 
             const container = document.getElementById("examplesList");
             if (list.length === 0) {
-                container.innerHTML = `<div class="ux-card rounded-2xl p-6 text-center text-xs" style="color: var(--ux-text-muted);">Chưa có bài gương sáng phù hợp. Hãy bấm <b>+ Viết gương sáng</b> để chia sẻ việc làm tốt tại nhà máy.</div>`;
+                container.innerHTML = `<div class="ux-card rounded-2xl p-6 text-center text-xs" style="color: var(--ux-text-muted);">Chưa có bài gương sáng phù hợp. Hãy là người đầu tiên chia sẻ tấm gương tốt tại nhà máy!</div>`;
                 return;
             }
-            container.innerHTML = list.map(p => buildPostCardHtml(p)).join("");
+            container.innerHTML = list.map(p => createPostCardHtml(p)).join("");
         }
 
-        function buildPostCardHtml(p) {
-            const isLiked = appState.currentUser && Array.isArray(p.likes) && p.likes.includes(String(appState.currentUser.maNV).toUpperCase());
+        function createPostCardHtml(p) {
+            const userCode = appState.currentUser ? String(appState.currentUser.maNV).toUpperCase() : "";
+            const isLiked = userCode && Array.isArray(p.likes) && p.likes.includes(userCode);
             const likeCount = Array.isArray(p.likes) ? p.likes.length : 0;
             const cmtCount = appState.comments.filter(c => c.maBaiViet === p.id).length;
 
             return `
-                <article class="ux-card rounded-2xl p-4 sm:p-5 space-y-3">
+                <article class="ux-card rounded-2xl p-4 sm:p-5 space-y-3 shadow-sm">
                     <div class="flex items-center justify-between gap-2 text-[11px]" style="color: var(--ux-text-muted);">
-                        <span class="px-2.5 py-0.5 rounded-full font-semibold" style="background-color: var(--ux-surface-alt); color: var(--ux-primary);">${escapeHtml(p.chuDe || (p.loaiBai === "GuongSang" ? "Gương sáng Đồng Tâm" : "Lời Bác dạy"))}</span>
+                        <span class="px-2.5 py-0.5 rounded-full font-bold" style="background-color: var(--ux-primary-soft); color: var(--ux-primary);">${escapeHtml(p.chuDe || (p.loaiBai === "GuongSang" ? "Gương sáng Đồng Tâm" : "Lời Bác dạy"))}</span>
                         <span>${escapeHtml(p.tacGia || "")} • ${escapeHtml(p.ngayDang || "")}</span>
                     </div>
 
-                    <h3 onclick="openDetailModal('${p.id}')" class="font-bold text-base leading-snug cursor-pointer hover:underline">${escapeHtml(p.tieuDe)}</h3>
+                    <div onclick="openDetailModal('${p.id}')" class="cursor-pointer space-y-2">
+                        <h3 class="font-bold text-base leading-snug hover:opacity-80 transition">${escapeHtml(p.tieuDe)}</h3>
+                        ${p.linkAnh ? `<img src="${escapeHtml(p.linkAnh)}" alt="" loading="lazy" class="w-full max-h-52 object-cover rounded-xl border" style="border-color: var(--ux-border);">` : ""}
+                        <p class="text-xs sm:text-sm line-clamp-3 leading-relaxed" style="color: var(--ux-text-muted);">${escapeHtml(p.noiDung)}</p>
+                    </div>
 
-                    ${p.linkAnh ? `<img onclick="openDetailModal('${p.id}')" src="${escapeHtml(p.linkAnh)}" alt="${escapeHtml(p.tieuDe)}" loading="lazy" onerror="this.style.display='none'" class="w-full max-h-56 object-cover rounded-xl border cursor-pointer" style="border-color: var(--ux-border);">` : ""}
-
-                    <p onclick="openDetailModal('${p.id}')" class="ux-scalable-text line-clamp-3 cursor-pointer" style="color: var(--ux-text-muted);">${escapeHtml(p.noiDung)}</p>
-
-                    <div class="pt-2 border-t flex items-center justify-between gap-2" style="border-color: var(--ux-border);">
+                    <div class="pt-2.5 border-t flex items-center justify-between gap-2" style="border-color: var(--ux-border);">
                         <div class="flex items-center gap-2">
-                            <button onclick="handleToggleLike('${p.id}')" class="px-3 py-1.5 rounded-xl border text-xs font-semibold flex items-center gap-1 active:scale-95 transition" style="background-color: ${isLiked ? "var(--ux-primary-soft)" : "var(--ux-surface-alt)"}; border-color: ${isLiked ? "var(--ux-primary)" : "var(--ux-border)"}; color: ${isLiked ? "var(--ux-primary)" : "var(--ux-text)"};">
+                            <button onclick="handleToggleLike('${p.id}')" class="px-3 py-1.5 rounded-xl border text-xs font-bold flex items-center gap-1.5 transition active:scale-95" style="background-color: var(--ux-surface-alt); border-color: var(--ux-border);">
                                 <span>${isLiked ? "❤️" : "🤍"}</span>
                                 <span>${likeCount}</span>
                             </button>
-                            <button onclick="openDetailModal('${p.id}')" class="px-3 py-1.5 rounded-xl border text-xs font-semibold flex items-center gap-1" style="background-color: var(--ux-surface-alt); border-color: var(--ux-border); color: var(--ux-text-muted);">
-                                <span>💬</span>
-                                <span>${cmtCount}</span>
+                            <button onclick="openDetailModal('${p.id}')" class="px-3 py-1.5 rounded-xl border text-xs font-semibold flex items-center gap-1 transition" style="background-color: var(--ux-surface-alt); border-color: var(--ux-border);">
+                                <span>💬 ${cmtCount}</span>
                             </button>
                         </div>
-
-                        <div class="flex items-center gap-1.5">
-                            <button onclick="openQrModal('${p.id}')" class="px-2.5 py-1.5 rounded-xl border text-xs font-medium" style="border-color: var(--ux-border);">QR</button>
-                            <button onclick="openDetailModal('${p.id}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold text-white" style="background-color: var(--ux-primary);">Đọc chi tiết</button>
-                        </div>
+                        <button onclick="openDetailModal('${p.id}')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold" style="background-color: var(--ux-primary-soft); color: var(--ux-primary);">
+                            Đọc & Nghe ›
+                        </button>
                     </div>
                 </article>
             `;
@@ -1567,76 +1766,70 @@
 
         function renderRankingTab() {
             const approved = appState.posts.filter(p => p.trangThai === "DaDuyet");
-            const sortedByLikes = [...approved].sort((a, b) => (b.likes ? b.likes.length : 0) - (a.likes ? a.likes.length : 0)).slice(0, 5);
+            const topPosts = [...approved].sort((a, b) => (b.likes?.length || 0) - (a.likes?.length || 0)).slice(0, 5);
 
-            const medals = ["🥇", "🥈", "🥉", "4", "5"];
-            document.getElementById("topPostsRanking").innerHTML = sortedByLikes.map((p, idx) => `
-                <div onclick="openDetailModal('${p.id}')" class="p-3 rounded-xl border flex items-center justify-between gap-3 cursor-pointer" style="background-color: var(--ux-surface-alt); border-color: var(--ux-border);">
+            const topContainer = document.getElementById("topPostsRanking");
+            const medals = ["🥇", "🥈", "🥉", "4.", "5."];
+            topContainer.innerHTML = topPosts.map((p, idx) => `
+                <div onclick="openDetailModal('${p.id}')" class="p-3 rounded-xl border flex items-center justify-between gap-3 cursor-pointer transition hover:opacity-90" style="background-color: var(--ux-surface-alt); border-color: var(--ux-border);">
                     <div class="flex items-center gap-2.5 min-w-0">
-                        <span class="text-base font-bold w-6 text-center shrink-0">${medals[idx]}</span>
+                        <span class="font-bold text-sm shrink-0">${medals[idx]}</span>
                         <div class="min-w-0">
                             <div class="text-xs font-bold truncate">${escapeHtml(p.tieuDe)}</div>
-                            <div class="text-[11px]" style="color: var(--ux-text-muted);">${escapeHtml(p.tacGia)}</div>
+                            <div class="text-[11px]" style="color: var(--ux-text-muted);">Tác giả: ${escapeHtml(p.tacGia || "")}</div>
                         </div>
                     </div>
-                    <span class="px-2.5 py-1 rounded-full text-xs font-bold shrink-0" style="background-color: var(--ux-primary-soft); color: var(--ux-primary);">❤️ ${p.likes ? p.likes.length : 0}</span>
+                    <span class="px-2.5 py-1 rounded-full text-xs font-bold shrink-0" style="background-color: var(--ux-primary-soft); color: var(--ux-primary);">❤️ ${p.likes?.length || 0}</span>
                 </div>
             `).join("");
 
             const sortedUsers = [...appState.users]
                 .filter(u => u.trangThai === "HoatDong")
-                .sort((a, b) => (Number(b.diemTichLuy) || 0) - (Number(a.diemTichLuy) || 0));
+                .sort((a, b) => (Number(b.diemTichLuy) || 0) - (Number(a.diemTichLuy) || 0))
+                .slice(0, 15);
 
             document.getElementById("userPointsRanking").innerHTML = sortedUsers.map((u, idx) => `
-                <div class="py-2.5 flex items-center justify-between gap-2">
-                    <div class="flex items-center gap-3 min-w-0">
-                        <span class="w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center shrink-0" style="background-color: ${idx < 3 ? "var(--ux-accent-soft)" : "var(--ux-surface-alt)"}; color: ${idx < 3 ? "var(--ux-accent)" : "var(--ux-text-muted)"};">${idx + 1}</span>
+                <div class="py-2.5 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="w-6 text-center font-bold text-xs" style="color: ${idx < 3 ? "var(--ux-accent)" : "var(--ux-text-muted)"};">${medals[idx] || (idx + 1) + "."}</span>
                         <div class="min-w-0">
-                            <div class="text-xs sm:text-sm font-semibold truncate">${escapeHtml(u.hoTen)}</div>
+                            <div class="text-xs font-bold truncate">${escapeHtml(u.hoTen)}</div>
                             <div class="text-[11px]" style="color: var(--ux-text-muted);">${escapeHtml(u.boPhan || "")}</div>
                         </div>
                     </div>
-                    <span class="text-xs sm:text-sm font-extrabold shrink-0" style="color: var(--ux-primary);">${Number(u.diemTichLuy) || 0} điểm</span>
+                    <span class="px-3 py-1 rounded-full text-xs font-extrabold shrink-0" style="background-color: var(--ux-accent-soft); color: var(--ux-accent);">${Number(u.diemTichLuy) || 0} điểm</span>
                 </div>
             `).join("");
         }
 
-        // =========================================================================
-        // 6. CHUÔNG THÔNG BÁO (#074) & PHÊ DUYỆT BÀI CHỐNG TRÙNG
-        // =========================================================================
         function renderNotifications() {
             const pending = appState.posts.filter(p => p.trangThai === "ChoDuyet");
             const badge = document.getElementById("notifBadge");
             const countText = document.getElementById("notifCountText");
-            const pill = document.getElementById("adminPendingPill");
+            const adminPill = document.getElementById("adminPendingPill");
             const listEl = document.getElementById("notifList");
 
+            if (adminPill) adminPill.textContent = pending.length;
             if (countText) countText.textContent = `${pending.length} bài`;
-            if (pill) pill.textContent = String(pending.length);
 
-            if (badge) {
-                if (pending.length > 0) {
-                    badge.textContent = String(pending.length);
-                    badge.classList.remove("hidden");
-                } else {
-                    badge.classList.add("hidden");
-                }
-            }
-
-            if (listEl) {
-                if (pending.length === 0) {
-                    listEl.innerHTML = `<div class="p-4 text-center text-xs" style="color: var(--ux-text-muted);">Hiện không có bài viết nào đang chờ duyệt.</div>`;
-                } else {
-                    listEl.innerHTML = pending.map(p => `
-                        <div onclick="closeNotifDropdown(); openApprovalModal();" class="p-3 hover:opacity-80 cursor-pointer space-y-1">
-                            <div class="text-xs font-bold line-clamp-1">${escapeHtml(p.tieuDe)}</div>
-                            <div class="text-[11px]" style="color: var(--ux-text-muted);">Gửi bởi: ${escapeHtml(p.tacGia)} • ${escapeHtml(p.ngayDang || "")}</div>
-                        </div>
-                    `).join("");
-                }
+            if (pending.length > 0) {
+                badge.textContent = pending.length;
+                badge.classList.remove("hidden");
+                listEl.innerHTML = pending.map(p => `
+                    <div onclick="openApprovalModal()" class="p-3.5 cursor-pointer hover:opacity-85 transition space-y-1">
+                        <div class="text-xs font-bold line-clamp-1">${escapeHtml(p.tieuDe)}</div>
+                        <div class="text-[11px]" style="color: var(--ux-text-muted);">Gửi bởi: ${escapeHtml(p.tacGia)} • Chạm để duyệt</div>
+                    </div>
+                `).join("");
+            } else {
+                badge.classList.add("hidden");
+                listEl.innerHTML = `<div class="p-4 text-center text-xs" style="color: var(--ux-text-muted);">Không có bài mới chờ duyệt.</div>`;
             }
         }
 
+        // =========================================================================
+        // 5. CHUÔNG THÔNG BÁO (#074) & PHÊ DUYỆT BÀI CHỐNG TRÙNG
+        // =========================================================================
         function toggleNotifDropdown(e) {
             if (e) e.stopPropagation();
             const dd = document.getElementById("notifDropdown");
@@ -1718,50 +1911,131 @@
                 });
                 if (res && res.status === "conflict") {
                     showToast(res.message);
-                    await syncDataFromGoogleSheets(true);
+                    syncDataFromGoogleSheets(true);
                     openApprovalModal();
                     return;
                 }
-                if (res && res.status === "error") {
-                    showToast(res.message);
-                    if (approveBtn) approveBtn.disabled = false;
-                    return;
-                }
-            } catch (err) {
-                // Cập nhật cục bộ nếu offline
-            }
+            } catch (e) {}
 
             const post = appState.posts.find(p => p.id === postId);
             if (post) {
-                if (post.trangThai !== "ChoDuyet") {
-                    showToast(`Bài viết này đã được ${post.nguoiDuyet || "đồng chí khác"} xử lý trước đó!`);
-                } else {
-                    if (editedTitle) post.tieuDe = editedTitle;
-                    if (editedContent) post.noiDung = editedContent;
-                    if (editedLesson !== undefined) post.lienHeThucTe = editedLesson;
-                    post.trangThai = decision === "approve" ? "DaDuyet" : "TuChoi";
-                    post.nguoiDuyet = approverName;
+                if (editedTitle) post.tieuDe = editedTitle;
+                if (editedContent) post.noiDung = editedContent;
+                if (editedLesson !== undefined) post.lienHeThucTe = editedLesson;
+                post.trangThai = decision === "approve" ? "DaDuyet" : "TuChoi";
+                post.nguoiDuyet = approverName;
 
-                    if (decision === "approve") {
-                        const author = appState.users.find(u => u.maNV.toUpperCase() === String(post.maTacGia).toUpperCase());
-                        if (author) author.diemTichLuy = (Number(author.diemTichLuy) || 0) + 10;
-                    }
+                if (decision === "approve") {
+                    const author = appState.users.find(u => String(u.maNV).toUpperCase() === String(post.maTacGia).toUpperCase());
+                    if (author) author.diemTichLuy = (Number(author.diemTichLuy) || 0) + 10;
                 }
             }
 
             saveStateToStorage();
             renderAll();
             openApprovalModal();
-            showToast(decision === "approve" ? "Đã phê duyệt bài viết!" : "Đã cập nhật trạng thái bài viết.");
+            showToast(decision === "approve" ? "Đã phê duyệt bài viết!" : "Đã từ chối bài viết.");
         }
 
         // =========================================================================
-        // 7. ĐĂNG NHẬP THÔNG MINH (#244)
+        // 6. ĐĂNG NHẬP THÔNG MINH (#244) & ĐĂNG KÝ KÍCH HOẠT OTP QUA EMAIL
         // =========================================================================
+        function switchAuthMode(mode) {
+            resetLoginValidation();
+            const loginForm = document.getElementById("loginForm");
+            const regForm = document.getElementById("registerForm");
+            const tabLogin = document.getElementById("authTabLogin");
+            const tabReg = document.getElementById("authTabRegister");
+            const heading = document.getElementById("authModalHeading");
+            const subheading = document.getElementById("authModalSubheading");
+
+            if (mode === "register") {
+                loginForm.classList.add("hidden");
+                regForm.classList.remove("hidden");
+                tabReg.style.backgroundColor = "var(--ux-primary)";
+                tabReg.style.color = "#ffffff";
+                tabLogin.style.backgroundColor = "transparent";
+                tabLogin.style.color = "var(--ux-text-muted)";
+                heading.textContent = "Đăng ký tài khoản mới";
+                subheading.textContent = "Nhận mã kích hoạt 6 số tự động qua Email cá nhân";
+            } else {
+                regForm.classList.add("hidden");
+                loginForm.classList.remove("hidden");
+                tabLogin.style.backgroundColor = "var(--ux-primary)";
+                tabLogin.style.color = "#ffffff";
+                tabReg.style.backgroundColor = "transparent";
+                tabReg.style.color = "var(--ux-text-muted)";
+                heading.textContent = "Đăng nhập";
+                subheading.textContent = "Nhập thông tin tài khoản của bạn để tiếp tục";
+            }
+        }
+
+        async function handleRegisterSubmit(e) {
+            e.preventDefault();
+            const hoTen = document.getElementById("regFullName").value.trim();
+            const maNV = document.getElementById("regMaNV").value.trim().toUpperCase();
+            const boPhan = document.getElementById("regDept").value;
+            const email = document.getElementById("regEmail").value.trim().toLowerCase();
+
+            const btn = document.getElementById("regSendOtpBtn");
+            btn.disabled = true;
+            btn.textContent = "Đang gửi mã OTP về Email...";
+
+            try {
+                const res = await callGasApi({ action: "registerRequest", maNV, hoTen, boPhan, email });
+                if (res && res.status === "success") {
+                    document.getElementById("otpSentNotice").textContent = res.message;
+                    document.getElementById("regStep2Otp").classList.remove("hidden");
+                    document.getElementById("regOtpInput").focus();
+                    showToast("Đã gửi mã xác nhận 6 số về Email!");
+                } else {
+                    showToast((res && res.message) || "Không thể gửi mã OTP, vui lòng kiểm tra lại Email.");
+                }
+            } catch (err) {
+                showToast("Lỗi kết nối máy chủ. Vui lòng thử lại sau vài giây!");
+            } finally {
+                btn.disabled = false;
+                btn.textContent = "Gửi mã kích hoạt 6 số về Email";
+            }
+        }
+
+        async function handleVerifyOtp() {
+            const maNV = document.getElementById("regMaNV").value.trim().toUpperCase();
+            const otp = document.getElementById("regOtpInput").value.trim();
+            if (!/^\d{6}$/.test(otp)) {
+                showToast("Vui lòng nhập đúng mã xác nhận gồm 6 chữ số!");
+                return;
+            }
+            const btn = document.getElementById("regVerifyBtn");
+            btn.disabled = true;
+            btn.textContent = "Đang kích hoạt...";
+
+            try {
+                const res = await callGasApi({ action: "verifyOtp", maNV, otp });
+                if (res && res.status === "success" && res.user) {
+                    appState.currentUser = { ...res.user, maPIN: "1234" };
+                    saveStateToStorage();
+                    renderAll();
+                    closeLoginModal();
+                    showToast(`Kích hoạt thành công! Xin chào ${res.user.hoTen}`);
+                    setTimeout(() => openChangePinModal(true), 600);
+                } else {
+                    showToast((res && res.message) || "Mã xác nhận chưa chính xác!");
+                }
+            } catch (err) {
+                showToast("Lỗi kết nối khi xác thực mã OTP.");
+            } finally {
+                btn.disabled = false;
+                btn.textContent = "Hoàn tất kích hoạt & Vào ứng dụng";
+            }
+        }
+
         function openLoginModal() {
+            switchAuthMode("login");
             resetLoginValidation();
             document.getElementById("loginIdInput").value = "";
             document.getElementById("loginPinInput").value = "";
+            document.getElementById("regStep2Otp").classList.add("hidden");
             document.getElementById("loginModal").classList.remove("hidden");
             setTimeout(() => document.getElementById("loginIdInput").focus(), 100);
         }
@@ -1880,9 +2154,7 @@
                     showLoginServerError(res.message, btn, originalText);
                     return;
                 }
-            } catch (err) {
-                // Dự phòng kiểm tra danh sách tài khoản cục bộ nếu ngoại tuyến
-            }
+            } catch (err) {}
 
             const localUser = appState.users.find(u => String(u.maNV).trim().toUpperCase() === maNV && String(u.trangThai) === "HoatDong");
             if (localUser && String(localUser.maPIN).trim() === maPIN) {
@@ -1907,6 +2179,7 @@
         }
 
         function completeLoginSuccess(btn) {
+            const isDefaultPin = appState.currentUser && (appState.currentUser.isFirstLogin || String(appState.currentUser.maPIN) === "1234");
             btn.textContent = "Đăng nhập thành công!";
             btn.style.backgroundColor = "var(--ux-success)";
             saveStateToStorage();
@@ -1918,15 +2191,187 @@
                 btn.disabled = false;
                 closeLoginModal();
                 showToast(`Xin chào ${appState.currentUser.hoTen}!`);
+                if (isDefaultPin) {
+                    setTimeout(() => openChangePinModal(true), 500);
+                }
             }, 600);
         }
 
-        function logoutUser() {
-            stopSpeech();
-            appState.currentUser = null;
+        // =========================================================================
+        // 7. HỒ SƠ CÁ NHÂN, ẢNH ĐẠI DIỆN, PHÂN QUYỀN & ĐỔI MÃ PIN
+        // =========================================================================
+        function openChangePinModal(isFirstSetup = false) {
+            document.getElementById("utilModalTitle").textContent = isFirstSetup ? "Tạo mã PIN bảo mật riêng của bạn" : "Đổi mã PIN đăng nhập";
+            document.getElementById("utilModalBody").innerHTML = `
+                <div class="space-y-3">
+                    ${isFirstSetup ? `<p class="text-xs p-2.5 rounded-xl" style="background-color: var(--ux-accent-soft); color: var(--ux-accent);">Bạn đang dùng mã PIN mặc định <b>1234</b>. Hãy đặt mã PIN 4 số riêng để bảo vệ tài khoản.</p>` : ""}
+                    <div>
+                        <label class="block text-xs font-semibold mb-1">Mã PIN hiện tại</label>
+                        <input type="password" id="oldPinInp" maxlength="4" inputmode="numeric" value="${isFirstSetup ? "1234" : ""}" placeholder="••••" class="w-full px-3.5 py-2.5 text-sm rounded-xl border tracking-widest" style="background-color: var(--ux-surface-alt); border-color: var(--ux-border);">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold mb-1">Mã PIN mới (4 chữ số)</label>
+                        <input type="password" id="newPinInp" maxlength="4" inputmode="numeric" placeholder="••••" class="w-full px-3.5 py-2.5 text-sm rounded-xl border tracking-widest" style="background-color: var(--ux-surface-alt); border-color: var(--ux-border);">
+                    </div>
+                    <div class="flex justify-end gap-2 pt-2">
+                        <button onclick="closeUtilityModal()" class="px-4 py-2 rounded-xl border text-xs font-semibold" style="border-color: var(--ux-border);">Để sau</button>
+                        <button onclick="saveNewPin()" class="px-4 py-2 rounded-xl text-xs font-bold text-white" style="background-color: var(--ux-primary);">Lưu mã PIN</button>
+                    </div>
+                </div>
+            `;
+            document.getElementById("utilityModal").classList.remove("hidden");
+        }
+
+        async function saveNewPin() {
+            const oldP = document.getElementById("oldPinInp").value.trim();
+            const newP = document.getElementById("newPinInp").value.trim();
+            if (!appState.currentUser) return;
+            if (!/^\d{4}$/.test(newP)) {
+                showToast("Mã PIN mới phải gồm đúng 4 chữ số!");
+                return;
+            }
+
+            try {
+                const res = await callGasApi({
+                    action: "changePin",
+                    maNV: appState.currentUser.maNV,
+                    oldPin: oldP,
+                    newPin: newP
+                });
+                if (res && res.status === "error") {
+                    showToast(res.message);
+                    return;
+                }
+            } catch (e) {
+                if (appState.currentUser.maPIN && appState.currentUser.maPIN !== oldP) {
+                    showToast("Mã PIN hiện tại chưa chính xác!");
+                    return;
+                }
+            }
+
+            appState.currentUser.maPIN = newP;
+            appState.currentUser.isFirstLogin = false;
+            const u = appState.users.find(item => item.maNV === appState.currentUser.maNV);
+            if (u) u.maPIN = newP;
+            saveStateToStorage();
+            closeUtilityModal();
+            showToast("Đã đổi mã PIN thành công!");
+        }
+
+        let compressedAvatarBase64 = "";
+        function openProfileEditModal() {
+            if (!appState.currentUser) return;
+            compressedAvatarBase64 = "";
+            document.getElementById("utilModalTitle").textContent = "Chỉnh sửa hồ sơ & Ảnh đại diện";
+            document.getElementById("utilModalBody").innerHTML = `
+                <div class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-semibold mb-1">Chọn ảnh đại diện mới (Tự nén siêu nhẹ)</label>
+                        <input type="file" accept="image/*" onchange="handleAvatarFileChange(event)" class="w-full text-xs">
+                        <p id="avatarCompressStatus" class="text-[11px] mt-1" style="color: var(--ux-success);"></p>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold mb-1">Họ và tên hiển thị</label>
+                        <input type="text" id="editProfName" value="${escapeHtml(appState.currentUser.hoTen)}" class="w-full px-3.5 py-2 text-sm rounded-xl border" style="background-color: var(--ux-surface-alt); border-color: var(--ux-border);">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold mb-1">Tổ / Bộ phận</label>
+                        <input type="text" id="editProfDept" value="${escapeHtml(appState.currentUser.boPhan || "")}" class="w-full px-3.5 py-2 text-sm rounded-xl border" style="background-color: var(--ux-surface-alt); border-color: var(--ux-border);">
+                    </div>
+                    <div class="flex justify-end gap-2 pt-2">
+                        <button onclick="closeUtilityModal()" class="px-4 py-2 rounded-xl border text-xs font-semibold" style="border-color: var(--ux-border);">Hủy</button>
+                        <button id="saveProfileBtn" onclick="saveProfileChanges()" class="px-4 py-2 rounded-xl text-xs font-bold text-white" style="background-color: var(--ux-primary);">Lưu thay đổi</button>
+                    </div>
+                </div>
+            `;
+            document.getElementById("utilityModal").classList.remove("hidden");
+        }
+
+        function handleAvatarFileChange(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const size = 256;
+                    const canvas = document.createElement("canvas");
+                    canvas.width = size;
+                    canvas.height = size;
+                    const ctx = canvas.getContext("2d");
+                    const minSide = Math.min(img.width, img.height);
+                    const sx = (img.width - minSide) / 2;
+                    const sy = (img.height - minSide) / 2;
+                    ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+                    compressedAvatarBase64 = canvas.toDataURL("image/jpeg", 0.78);
+                    const kb = Math.round((compressedAvatarBase64.length * 3) / 4 / 1024);
+                    document.getElementById("avatarCompressStatus").textContent = `Đã chuẩn bị ảnh đại diện (~${kb} KB)`;
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        async function saveProfileChanges() {
+            if (!appState.currentUser) return;
+            const hoTen = document.getElementById("editProfName").value.trim();
+            const boPhan = document.getElementById("editProfDept").value.trim();
+            const btn = document.getElementById("saveProfileBtn");
+            btn.disabled = true;
+            btn.textContent = "Đang lưu...";
+
+            try {
+                const res = await callGasApi({
+                    action: "updateProfile",
+                    maNV: appState.currentUser.maNV,
+                    hoTen,
+                    boPhan,
+                    avatarBase64: compressedAvatarBase64
+                });
+                if (res && res.status === "success" && res.avatarUrl) {
+                    appState.currentUser.avatarUrl = res.avatarUrl;
+                } else if (compressedAvatarBase64) {
+                    appState.currentUser.avatarUrl = compressedAvatarBase64;
+                }
+            } catch (e) {
+                if (compressedAvatarBase64) appState.currentUser.avatarUrl = compressedAvatarBase64;
+            }
+
+            if (hoTen) appState.currentUser.hoTen = hoTen;
+            if (boPhan) appState.currentUser.boPhan = boPhan;
             saveStateToStorage();
             renderAll();
-            showToast("Đã đăng xuất tài khoản.");
+            closeUtilityModal();
+            showToast("Đã cập nhật hồ sơ cá nhân!");
+        }
+
+        function openMemberRolesModal() {
+            document.getElementById("utilModalTitle").textContent = "Phân quyền thành viên & Chi ủy";
+            const listHtml = appState.users.map(u => `
+                <div class="py-2.5 flex items-center justify-between gap-2 border-b" style="border-color: var(--ux-border);">
+                    <div class="min-w-0">
+                        <div class="text-xs font-bold truncate">${escapeHtml(u.hoTen)} (${escapeHtml(u.maNV)})</div>
+                        <div class="text-[11px]" style="color: var(--ux-text-muted);">${escapeHtml(u.boPhan || "")}</div>
+                    </div>
+                    <select onchange="updateUserRole('${escapeHtml(u.maNV)}', this.value)" class="px-2 py-1.5 rounded-lg border text-xs font-semibold" style="background-color: var(--ux-surface-alt); border-color: var(--ux-border);">
+                        <option value="ThanhVien" ${u.quyenHan === "ThanhVien" ? "selected" : ""}>Thành viên</option>
+                        <option value="BiThu" ${u.quyenHan === "BiThu" ? "selected" : ""}>Bí thư</option>
+                        <option value="PhoBiThu" ${u.quyenHan === "PhoBiThu" ? "selected" : ""}>Phó Bí thư</option>
+                        <option value="Admin" ${u.quyenHan === "Admin" ? "selected" : ""}>Quản trị</option>
+                    </select>
+                </div>
+            `).join("");
+            document.getElementById("utilModalBody").innerHTML = `<div class="max-h-80 overflow-y-auto">${listHtml}</div>`;
+            document.getElementById("utilityModal").classList.remove("hidden");
+        }
+
+        async function updateUserRole(targetMaNV, newRole) {
+            const u = appState.users.find(item => String(item.maNV).toUpperCase() === String(targetMaNV).toUpperCase());
+            if (u) u.quyenHan = newRole;
+            saveStateToStorage();
+            renderAll();
+            showToast(`Đã cập nhật quyền cho ${targetMaNV}`);
+            callGasApi({ action: "changeUserRole", targetMaNV, newRole }).catch(() => {});
         }
 
         // =========================================================================
@@ -2029,9 +2474,7 @@
 
             try {
                 await callGasApi({ action: "toggleLike", postId, maNV: userCode });
-            } catch (e) {
-                // Đã cập nhật lạc quan trên máy
-            }
+            } catch (e) {}
         }
 
         function renderDetailComments(postId) {
@@ -2088,12 +2531,9 @@
                     boPhan: newCmt.boPhan,
                     noiDung: text
                 });
-            } catch (err) {
-                // Đã lưu cục bộ
-            }
+            } catch (err) {}
         }
 
-        // Đọc thành tiếng tiếng Việt (Web Speech API)
         function toggleSpeech() {
             if (!("speechSynthesis" in window)) {
                 showToast("Trình duyệt thiết bị không hỗ trợ đọc giọng nói.");
@@ -2270,9 +2710,7 @@
                     tacGia: appState.currentUser.hoTen,
                     maTacGia: appState.currentUser.maNV
                 });
-            } catch (err) {
-                // Lưu tạm trên máy nếu mất mạng
-            }
+            } catch (err) {}
 
             appState.posts.unshift(newPost);
             saveStateToStorage();
@@ -2413,7 +2851,7 @@
         }
 
         // =========================================================================
-        // 12. ĐIỀU HƯỚNG TAB, CÀI ĐẶT CHI TIẾT & TIỆN ÍCH CỬA SỔ PHỤ
+        // 11. ĐIỀU HƯỚNG TAB, CÀI ĐẶT CHI TIẾT & TIỆN ÍCH CỬA SỔ PHỤ
         // =========================================================================
         function switchTab(tabName) {
             document.querySelectorAll(".tab-view").forEach(el => el.classList.add("hidden"));
@@ -2443,12 +2881,10 @@
         }
 
         function applySettingsToUI() {
-            // Theme
             const isDark = appState.settings.theme === "dark";
             document.documentElement.setAttribute("data-theme", isDark ? "dark" : "light");
             updateSwitchUI("toggleDarkBtn", isDark);
 
-            // Font size
             document.documentElement.setAttribute("data-fontsize", appState.settings.fontSize);
             document.querySelectorAll(".fs-btn").forEach(btn => {
                 if (btn.dataset.fs === appState.settings.fontSize) {
@@ -2527,68 +2963,11 @@
         function clearAppCache() {
             localStorage.removeItem("dt_posts");
             localStorage.removeItem("dt_comments");
-            appState.posts = INITIAL_POSTS;
-            appState.comments = INITIAL_COMMENTS;
+            appState.posts = [...INITIAL_POSTS];
+            appState.comments = [...INITIAL_COMMENTS];
             saveStateToStorage();
             renderAll();
             showToast("Đã làm sạch bộ nhớ tạm và khôi phục dữ liệu chuẩn!");
-        }
-
-        // Cửa sổ phụ: Đổi mã PIN / Hướng dẫn cài đặt
-        function openChangePinModal() {
-            document.getElementById("utilModalTitle").textContent = "Đổi mã PIN đăng nhập";
-            document.getElementById("utilModalBody").innerHTML = `
-                <div class="space-y-3">
-                    <div>
-                        <label class="block text-xs font-semibold mb-1">Mã PIN hiện tại</label>
-                        <input type="password" id="oldPinInp" maxlength="4" inputmode="numeric" placeholder="••••" class="w-full px-3.5 py-2.5 text-sm rounded-xl border tracking-widest" style="background-color: var(--ux-surface-alt); border-color: var(--ux-border);">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold mb-1">Mã PIN mới (4 chữ số)</label>
-                        <input type="password" id="newPinInp" maxlength="4" inputmode="numeric" placeholder="••••" class="w-full px-3.5 py-2.5 text-sm rounded-xl border tracking-widest" style="background-color: var(--ux-surface-alt); border-color: var(--ux-border);">
-                    </div>
-                    <div class="flex justify-end gap-2 pt-2">
-                        <button onclick="closeUtilityModal()" class="px-4 py-2 rounded-xl border text-xs font-semibold" style="border-color: var(--ux-border);">Hủy</button>
-                        <button onclick="saveNewPin()" class="px-4 py-2 rounded-xl text-xs font-bold text-white" style="background-color: var(--ux-primary);">Lưu mã PIN</button>
-                    </div>
-                </div>
-            `;
-            document.getElementById("utilityModal").classList.remove("hidden");
-        }
-
-        async function saveNewPin() {
-            const oldP = document.getElementById("oldPinInp").value.trim();
-            const newP = document.getElementById("newPinInp").value.trim();
-            if (!appState.currentUser) return;
-            if (!/^\d{4}$/.test(newP)) {
-                showToast("Mã PIN mới phải gồm đúng 4 chữ số!");
-                return;
-            }
-
-            try {
-                const res = await callGasApi({
-                    action: "changePin",
-                    maNV: appState.currentUser.maNV,
-                    oldPin: oldP,
-                    newPin: newP
-                });
-                if (res && res.status === "error") {
-                    showToast(res.message);
-                    return;
-                }
-            } catch (e) {
-                if (appState.currentUser.maPIN !== oldP) {
-                    showToast("Mã PIN hiện tại chưa chính xác!");
-                    return;
-                }
-            }
-
-            appState.currentUser.maPIN = newP;
-            const u = appState.users.find(item => item.maNV === appState.currentUser.maNV);
-            if (u) u.maPIN = newP;
-            saveStateToStorage();
-            closeUtilityModal();
-            showToast("Đã đổi mã PIN thành công!");
         }
 
         function openInstallGuideModal() {
@@ -2615,7 +2994,7 @@
         }
 
         // =========================================================================
-        // 13. CỬ CHỈ VUỐT NGANG CHUYỂN BÀI & KÉO XUỐNG LÀM MỚI (PULL TO REFRESH)
+        // 12. CỬ CHỈ VUỐT NGANG CHUYỂN BÀI & KÉO XUỐNG LÀM MỚI (PULL TO REFRESH)
         // =========================================================================
         function setupSwipeGestures() {
             let startX = 0;
@@ -2655,9 +3034,6 @@
             }
         }
 
-        // =========================================================================
-        // 14. TIỆN ÍCH THÔNG BÁO & BẢO MẬT CHUỖI
-        // =========================================================================
         let toastTimer;
         function showToast(msg) {
             const box = document.getElementById("toastBox");
@@ -2675,8 +3051,102 @@
         }
 
         // =========================================================================
-        // 15. NÚT VỀ ĐẦU TRANG, ĐÓNG CỬA SỔ PHÍM ESC & KHỞI CHẠY ỨNG DỤNG
+        // 13. HƯỚNG DẪN TƯƠNG TÁC LẦN ĐẦU (SPOTLIGHT TOUR), ZALO CHECK & KHỞI CHẠY
         // =========================================================================
+        const TOUR_STEPS = [
+            {
+                targetId: "dailyHeroCard",
+                title: "1. Lời Bác Dạy Hôm Nay",
+                desc: "Mỗi ngày toàn Chi bộ và Nhà máy cùng đọc chung 1 bài ghim tại đây. Bấm mở đọc mỗi ngày để nhận +1 điểm thi đua và tích lũy chuỗi chuyên cần."
+            },
+            {
+                targetId: "headerAuthArea",
+                title: "2. Đăng nhập & Đăng ký qua Email",
+                desc: "Bấm vào đây để đăng nhập hoặc tự đăng ký tài khoản mới (hệ thống tự gửi mã OTP 6 số về Email) để thả tim, viết cảm nhận và tích điểm."
+            },
+            {
+                targetId: "radialFab",
+                title: "3. Đóng góp bài viết & Tạo mã QR",
+                desc: "Chạm vào nút dấu cộng (+) để gửi câu chuyện về Bác, chia sẻ gương sáng đồng nghiệp hoặc tạo mã QR chia sẻ nhanh trong cuộc họp."
+            },
+            {
+                targetId: "bottomNavBar",
+                title: "4. Chuyển nhanh 4 khu vực chính",
+                desc: "Dễ dàng chuyển qua lại giữa Trang chủ, Gương sáng Đồng Tâm, Bảng xếp hạng khen thưởng và Trang Cá nhân của bạn."
+            },
+            {
+                targetId: "bottomNavBar",
+                title: "5. Cỡ chữ to rõ & Nền tối ca đêm",
+                desc: "Vào mục Cá nhân ở góc phải thanh đáy để tăng cỡ chữ, bật giao diện nền tối khi trực ca đêm, đổi ảnh đại diện và xem huy hiệu thi đua."
+            }
+        ];
+        let currentTourIdx = 0;
+
+        function startGuidedTour(force = false) {
+            if (!force && localStorage.getItem("dt_tour_done") === "1") return;
+            switchTab("home");
+            currentTourIdx = 0;
+            renderTourStep();
+        }
+
+        function renderTourStep() {
+            clearTourHighlight();
+            const step = TOUR_STEPS[currentTourIdx];
+            if (!step) return endGuidedTour();
+
+            const targetEl = document.getElementById(step.targetId);
+            if (targetEl) {
+                targetEl.classList.add("ux-tour-highlight");
+                targetEl.scrollIntoView({ behavior: "smooth", block: "center" });
+            }
+
+            document.getElementById("tourStepBadge").textContent = `Hướng dẫn ${currentTourIdx + 1} / ${TOUR_STEPS.length}`;
+            document.getElementById("tourStepTitle").textContent = step.title;
+            document.getElementById("tourStepDesc").textContent = step.desc;
+            document.getElementById("tourPrevBtn").style.visibility = currentTourIdx === 0 ? "hidden" : "visible";
+            document.getElementById("tourNextBtn").textContent = currentTourIdx === TOUR_STEPS.length - 1 ? "Hoàn tất ✓" : "Tiếp theo ›";
+            document.getElementById("tourCoachBox").classList.remove("hidden");
+        }
+
+        function stepGuidedTour(delta) {
+            currentTourIdx += delta;
+            if (currentTourIdx < 0) currentTourIdx = 0;
+            if (currentTourIdx >= TOUR_STEPS.length) {
+                endGuidedTour();
+            } else {
+                renderTourStep();
+            }
+        }
+
+        function clearTourHighlight() {
+            document.querySelectorAll(".ux-tour-highlight").forEach(el => el.classList.remove("ux-tour-highlight"));
+        }
+
+        function endGuidedTour() {
+            clearTourHighlight();
+            document.getElementById("tourCoachBox").classList.add("hidden");
+            localStorage.setItem("dt_tour_done", "1");
+        }
+
+        function checkZaloInAppBrowser() {
+            const ua = navigator.userAgent || "";
+            if (/Zalo/i.test(ua)) {
+                const warn = document.getElementById("zaloWarningBanner");
+                if (warn) warn.classList.remove("hidden");
+            }
+        }
+
+        function setupReadingProgressBar() {
+            const scrollArea = document.getElementById("detailScrollArea");
+            const bar = document.getElementById("readingProgressBar");
+            if (!scrollArea || !bar) return;
+            scrollArea.addEventListener("scroll", () => {
+                const maxScroll = scrollArea.scrollHeight - scrollArea.clientHeight;
+                const pct = maxScroll > 0 ? Math.min(100, Math.round((scrollArea.scrollTop / maxScroll) * 100)) : 0;
+                bar.style.width = `${pct}%`;
+            }, { passive: true });
+        }
+
         function setupBackToTop() {
             const btn = document.getElementById("backToTopBtn");
             if (!btn) return;
@@ -2694,7 +3164,6 @@
         }
 
         function setupGlobalInteractions() {
-            // Đóng dropdown thông báo hoặc nút nổi khi bấm ra ngoài
             document.addEventListener("click", (e) => {
                 const bellWrap = document.getElementById("notifBellWrapper");
                 const dropdown = document.getElementById("notifDropdown");
@@ -2707,7 +3176,6 @@
                 }
             });
 
-            // Hỗ trợ phím Escape để đóng nhanh mọi cửa sổ nổi
             document.addEventListener("keydown", (e) => {
                 if (e.key === "Escape") {
                     closeLoginModal();
@@ -2718,6 +3186,7 @@
                     closeQuoteCardModal();
                     closeUtilityModal();
                     closeRadialFab();
+                    endGuidedTour();
                     const dd = document.getElementById("notifDropdown");
                     if (dd) dd.classList.remove("is-open");
                 }
@@ -2725,16 +3194,18 @@
         }
 
         window.onload = function() {
+            checkZaloInAppBrowser();
             setupPwaStandaloneMode();
             loadStateFromStorage();
             applySettingsToUI();
             renderAll();
             setupSwipeGestures();
             setupPullToRefresh();
+            setupReadingProgressBar();
             setupBackToTop();
             setupGlobalInteractions();
             checkUrlDeepLink();
-            // Tự động đồng bộ dữ liệu thực từ Google Sheets ngay khi mở ứng dụng
+            setTimeout(() => startGuidedTour(false), 700);
             syncDataFromGoogleSheets(true);
         };
     </script>

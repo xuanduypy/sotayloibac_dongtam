@@ -1312,7 +1312,10 @@
                     if (attempt === retries) throw err;
                     await new Promise(r => setTimeout(r, 900 * (attempt + 1)));
                 }
-        function syncDataFromGoogleSheets(silent = false) {
+            }
+        }
+
+        async function syncDataFromGoogleSheets(silent = false) {
             const icon = document.getElementById("headerRefreshIcon");
             if (icon) icon.classList.add("animate-spin");
             try {
